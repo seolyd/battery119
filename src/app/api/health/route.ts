@@ -37,7 +37,7 @@ export async function GET() {
   }
 
   const ok = problems.length === 0;
-  return NextResponse.json({ ok, mode: "supabase", models, problems }, { status: ok ? 200 : 500 });
+  return NextResponse.json({ ok, mode: "supabase", models, problems }, { status: ok ? 200 : 500, headers: { "content-type": "application/json; charset=utf-8" } });
 }
 
 function short(e: unknown): string {
