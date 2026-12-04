@@ -1,14 +1,47 @@
 import { NextResponse } from "next/server";
-import { getStore } from "@/lib/store";
+import { isDemoMode, getStore } from "@/lib/store";
+import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
 // 상태 확인용. GitHub Actions(keepalive.yml)가 하루에 한 번 호출해서 Supabase 무료 프로젝트가 잠들지 않게 한다.
+// 화면에 오류가 날 때 원인을 찾기 쉽도록, 빠진 설정의 "이름"과 DB 점검 결과를 알려 준다. 설정 값은 절대 내보내지 않는다.
+const REQUIRED = ["SUPABASE_SERVICE_ROLE_KEY", "SESSION_SECRET", "DOOR_CODE_KEY", "ADMIN_PASSWORD"] as const;
+
 export async function GET() {
-  try {
+  if (isDemoMode()) {
     const models = await getStore().listModels({ activeOnly: true });
-    return NextResponse.json({ ok: true, models: models.length });
-  } catch {
-    return NextResponse.json({ ok: false }, { status: 500 });
+    return NextResponse.json({ ok: true, mode: "demo", models: models.length });
   }
+
+  const problems: string[] = [];
+  for (const name of REQUIRED) if (!process.env[name]) problems.push(`${name} 설정이 없어요`);
+  if ((process.env.SESSION_SECRET ?? "").length > 0 && (process.env.SESSION_SECRET ?? "").length < 32) problems.push("SESSION_SECRET가 32자보다 짧아요");
+  const door = process.env.DOOR_CODE_KEY;
+  if (door && Buffer.from(door, "base64").length !== 32) problems.push("DOOR_CODE_KEY 형식이 맞지 않아요 (32바이트 base64)");
+
+  let models = 0;
+  try {
+    models = (await getStore().listModels({ activeOnly: true })).length;
+  } catch (e) {
+    problems.push(`DB 연결 실패: ${short(e)}`);
+  }
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const { error } = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+        .from("orders").select("items, delivery_fee").limit(1);
+      if (error) problems.push(`칼갈이 DB 변경(0008) 확인 필요: ${error.message}`);
+    } catch (e) {
+      problems.push(`DB 점검 실패: ${short(e)}`);
+    }
+  }
+
+  const ok = problems.length === 0;
+  return NextResponse.json({ ok, mode: "supabase", models, problems }, { status: ok ? 200 : 500, headers: { "content-type": "application/json; charset=utf-8" } });
+}
+
+function short(e: unknown): string {
+  const m = e instanceof Error ? e.message : String(e);
+  // 혹시 모를 키 노출을 막기 위해 긴 토큰처럼 보이는 문자열은 가린다
+  return m.replace(/[A-Za-z0-9_\-.]{40,}/g, "***").slice(0, 200);
 }

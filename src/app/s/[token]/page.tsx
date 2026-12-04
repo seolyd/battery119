@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
   return {
-    title: "내 신청 · 파크리오 배터리 119",
+    title: "내 신청 · 우리단지 생활케어",
     robots: { index: false, follow: false },
     // 이 화면에서 "홈 화면에 추가"하면 이 화면이 바로 열린다
     manifest: isAccessToken(token) ? `/s/${token}/app.webmanifest` : undefined,

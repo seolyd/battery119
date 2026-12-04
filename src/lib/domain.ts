@@ -1,4 +1,4 @@
-// 파크리오 배터리 119의 핵심 도메인 타입과 주문 상태 규칙.
+// 우리단지 생활케어의 핵심 도메인 타입과 주문 상태 규칙.
 
 /** 배터리 모델 목록의 종류 */
 export type Category = "cordless" | "robot";
@@ -9,7 +9,7 @@ export type OrderKind = Category | "knife";
 export const CATEGORY_LABEL: Record<OrderKind, string> = {
   cordless: "무선청소기",
   robot: "로봇청소기",
-  knife: "칼·가위 연마",
+  knife: "칼갈이",
 };
 
 /** 주문 종류별로 고객에게 쓰는 말 */

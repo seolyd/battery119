@@ -10,7 +10,7 @@ import type { RuleField } from "@/lib/orderRules";
 import { PickupFields, pickupReady, type Profile } from "@/components/PickupFields";
 import { formatDay, VISIT_WINDOW } from "@/lib/schedule";
 
-const STEPS = ["무엇을 맡길까요", "제조사", "모델", "조건", "수거 정보", "견적 확인"];
+const STEPS = ["청소기 종류", "제조사", "모델", "조건", "수거 정보", "견적 확인"];
 const SWOLLEN = "배터리가 부풀었어요";
 const FIELD_STEP: Record<RuleField, number> = { model: 2, conditions: 3, pickup: 4 };
 
@@ -110,7 +110,7 @@ export function OrderWizard({
   }
 
   const back = () => {
-    if (step <= firstStep) return router.push("/");
+    if (step <= firstStep) return router.push(step === 0 ? "/order" : "/");
     setError(null);
     window.history.back();
   };
@@ -135,7 +135,7 @@ export function OrderWizard({
 
         {step === 0 && (
           <>
-            <h1 className="h2">무엇을 맡기실까요?</h1>
+            <h1 className="h2">어떤 청소기 배터리를 바꿀까요?</h1>
             <div className="kinds">
               {(["cordless", "robot"] as const).map((k) => (
                 <button
@@ -160,13 +160,6 @@ export function OrderWizard({
                   </div>
                 </button>
               ))}
-              <button type="button" className="kind" onClick={() => router.push("/order?kind=knife")}>
-                <KindIcon kind="knife" />
-                <div>
-                  <b>{CATEGORY_LABEL.knife}</b>
-                  <span>식칼·과도·중식도·가위 · 여러 개 한 번에</span>
-                </div>
-              </button>
             </div>
             <div className="info">파크리오 단지 안에서 수거하고 배송해요. 수거는 월~목, 배송은 월~토 {VISIT_WINDOW}에 해요.</div>
           </>

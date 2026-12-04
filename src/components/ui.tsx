@@ -23,13 +23,32 @@ export function AppBar({ title, back, sub }: { title: string; back?: string; sub
   );
 }
 
+/** 첫 화면 서비스 메뉴 아이콘 */
+export function ServiceIcon({ kind }: { kind: "battery" | "knife" }) {
+  return kind === "battery" ? (
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <rect width="60" height="60" rx="16" fill="var(--accent-soft)" />
+      <rect x="24" y="11" width="12" height="5" rx="2" fill="var(--accent)" />
+      <rect x="17" y="16" width="26" height="34" rx="6" fill="var(--surface)" stroke="var(--accent)" strokeWidth="3.5" />
+      <path d="M33 21l-9 13h6l-3 11 10-14h-6z" fill="var(--accent)" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <rect width="60" height="60" rx="16" fill="var(--leaf-soft)" />
+      <path d="M15 43L41 15c3.5 3.5 4.5 10 0 14.5L23 47z" fill="var(--surface)" stroke="var(--leaf)" strokeWidth="3.2" strokeLinejoin="round" />
+      <path d="M23 47l-6 6" stroke="var(--leaf)" strokeWidth="5.5" strokeLinecap="round" />
+      <path d="M45 37l3-3M47 43l4-1M41 41l2 4" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function KindIcon({ kind }: { kind: OrderKind }) {
   if (kind === "knife")
     return (
       <svg viewBox="0 0 56 56" aria-hidden="true">
-        <rect width="56" height="56" rx="14" fill="var(--warn-soft)" />
-        <path d="M14 40L38 14c3 3 4 9 0 13L22 44z" fill="var(--surface)" stroke="var(--warn)" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M22 44l-6 6" stroke="var(--warn)" strokeWidth="5" strokeLinecap="round" />
+        <rect width="56" height="56" rx="14" fill="var(--leaf-soft)" />
+        <path d="M14 40L38 14c3 3 4 9 0 13L22 44z" fill="var(--surface)" stroke="var(--leaf)" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M22 44l-6 6" stroke="var(--leaf)" strokeWidth="5" strokeLinecap="round" />
       </svg>
     );
   return kind === "cordless" ? (

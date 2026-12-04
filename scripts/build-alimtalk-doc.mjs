@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const src = readFileSync(new URL("../src/lib/notify/templates.ts", import.meta.url), "utf8");
-const H = "[파크리오 배터리 119]";
+const H = "[우리단지 생활케어]";
 const re = /^\s{2}([A-Z_]+): \{\n\s+name: "([^"]+)",\n(\s+toAdmin: true,\n)?\s+body: `([\s\S]*?)`,\n\s+\},/gm;
 const items = [...src.matchAll(re)].map((m) => ({ id: m[1], name: m[2], admin: !!m[3], body: m[4].replaceAll("${H}", H) }));
 if (items.length < 10) throw new Error(`템플릿을 ${items.length}개만 찾았어요`);

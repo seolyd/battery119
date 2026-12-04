@@ -69,7 +69,7 @@ export function KakaoConnect({ chatUrl, unit, linked }: { chatUrl: string; unit:
     return (
       <div className="push-box on big">
         <b>💬 카카오톡으로도 알려 드려요</b>
-        <span className="push-note">파크리오 배터리 119 카카오톡 채널로 진행 상황을 보내 드려요.</span>
+        <span className="push-note">우리단지 생활케어 카카오톡 채널로 진행 상황을 보내 드려요.</span>
       </div>
     );
   return (

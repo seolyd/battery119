@@ -12,14 +12,14 @@ export interface TemplateDef {
   toAdmin?: boolean;
 }
 
-const H = "[파크리오 배터리 119]";
+const H = "[우리단지 생활케어]";
 
 export const TEMPLATES: Record<NotifyEvent, TemplateDef> = {
   ORDER_RECEIVED: {
-    name: "수리 신청 접수",
-    body: `${H} 수리 신청 접수
+    name: "서비스 신청 접수",
+    body: `${H} 서비스 신청 접수
 
-#{동호} 고객님, 수리 신청이 접수됐어요.
+#{동호} 고객님, 서비스 신청이 접수됐어요.
 
 ■ 주문번호: #{주문번호}
 ■ 제품: #{제품}

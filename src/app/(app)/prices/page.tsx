@@ -49,7 +49,7 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
             ))}
           </div>
           <Link href={`/order?kind=${kind}`} className="btn">
-            {brand} 수리 신청하기
+            {brand} 배터리 교체 신청하기
           </Link>
         </main>
       </>
@@ -104,7 +104,7 @@ function KnifePrices() {
         <nav className="filters" aria-label="서비스 종류">
           <KindTabs current="knife" />
         </nav>
-        <h1 className="h2">칼·가위 연마 가격</h1>
+        <h1 className="h2">칼갈이 가격</h1>
         <p className="lead">한 개당 가격이에요. 수거·배송비 {formatWon(KNIFE_DELIVERY_FEE)}은 몇 개를 맡기든 한 번만 받아요.</p>
         <div className="list">
           {KNIFE_ITEMS.map((it) => (
@@ -131,7 +131,7 @@ function KnifePrices() {
         </div>
         <p className="small muted">이가 빠지거나 녹슨 칼처럼 기본 연마로 어려우면 작업 전에 추가 금액을 먼저 알려 드리고, 동의하실 때만 작업해요.</p>
         <Link href="/order?kind=knife" className="btn">
-          칼·가위 연마 신청하기
+          칼갈이 신청하기
         </Link>
       </main>
     </>

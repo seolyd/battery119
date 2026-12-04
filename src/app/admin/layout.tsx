@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="admin">
       <header className="admin-top">
-        <span className="brand">배터리 119 관리</span>
+        <span className="brand">생활케어 관리</span>
         <AdminNav openInquiries={openInquiries} />
         <Link href="/" className="small muted">
           고객 화면

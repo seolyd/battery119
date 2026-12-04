@@ -20,7 +20,7 @@ export default async function Orders() {
             <b>아직 신청한 수리가 없어요</b>
             <span className="small muted">청소기 배터리, 칼·가위를 집 앞에서 맡기고 받아 보세요.</span>
             <Link href="/order" className="btn" style={{ marginTop: 8 }}>
-              수리 신청하기
+              서비스 신청하기
             </Link>
           </div>
         ) : (
