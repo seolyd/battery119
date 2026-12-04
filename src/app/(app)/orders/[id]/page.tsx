@@ -7,6 +7,7 @@ import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { PushOptIn } from "@/components/PushOptIn";
 import { pushKeys } from "@/lib/push";
 import { bankAccount } from "@/lib/bank";
+import { knifeTopUp } from "@/lib/knife";
 import { getStore } from "@/lib/store";
 import { PaymentReportButton } from "@/components/PaymentReportButton";
 import { cancelOrder, requestAs } from "./actions";
@@ -144,6 +145,12 @@ export default async function OrderDetail({
               </span>
             </div>
           ))}
+          {knifeTopUp(order) > 0 && (
+            <div>
+              <span className="m">최소 연마 금액 맞춤</span>
+              <span>+{formatWon(knifeTopUp(order))}</span>
+            </div>
+          )}
           {order.deliveryFee > 0 && (
             <div>
               <span className="m">수거·배송</span>

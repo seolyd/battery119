@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AppBar } from "@/components/ui";
 import { brandsOf, minPrice, toCatalog } from "@/lib/catalog";
 import { CATEGORY_LABEL, formatWon, type Category } from "@/lib/domain";
-import { KNIFE_DELIVERY_FEE, KNIFE_ITEMS } from "@/lib/knife";
+import { KNIFE_DELIVERY_FEE, KNIFE_ITEMS, KNIFE_MIN_SUBTOTAL, knifeQuote } from "@/lib/knife";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -107,15 +107,28 @@ function KindTabs({ current }: { current: "cordless" | "robot" | "knife" }) {
 }
 
 function KnifePrices() {
-  const price = (code: string) => KNIFE_ITEMS.find((i) => i.code === code)?.price ?? 0;
-  const [m, sc] = [price("medium"), price("scissors")];
+  const examples: { label: string; qty: Record<string, number> }[] = [
+    { label: "소형칼 1개", qty: { small: 1 } },
+    { label: "소형칼 6개", qty: { small: 6 } },
+    { label: "소형칼 7개", qty: { small: 7 } },
+    { label: "중형칼 3개 + 가위 2개", qty: { medium: 3, scissors: 2 } },
+  ];
+  const rows = examples.map((e) => ({ ...e, q: knifeQuote(e.qty) }));
   return (
     <>
       <AppBar title="가격 보기" back="/" />
       <main className="content">
         <KindTabs current="knife" />
         <h1 className="h2">칼갈이 가격</h1>
-        <p className="lead">한 개당 가격이에요. 수거·배송비 {formatWon(KNIFE_DELIVERY_FEE)}은 몇 개를 맡기든 한 번만 받아요.</p>
+        <div className="card accent">
+          <b>
+            연마 최소 금액 {formatWon(KNIFE_MIN_SUBTOTAL)} + 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)}
+          </b>
+          <span className="small muted">
+            1개만 맡겨도 연마 금액은 {formatWon(KNIFE_MIN_SUBTOTAL)}이에요. 아래 개당 가격을 더한 금액이 {formatWon(KNIFE_MIN_SUBTOTAL)}을 넘으면 더한 금액을 받아요. 수거·배송비는 몇 개를 맡기든 한 번만 받아요.
+          </span>
+        </div>
+        <div className="label">개당 가격</div>
         <div className="list">
           {KNIFE_ITEMS.map((it) => (
             <div key={it.code} className="item" style={{ cursor: "default" }}>
@@ -136,8 +149,20 @@ function KnifePrices() {
             <span className="pr">{formatWon(KNIFE_DELIVERY_FEE)}</span>
           </div>
         </div>
-        <div className="info">
-          예: 중형칼 2개 + 가위 1개 = {formatWon(m)}×2 + {formatWon(sc)} + 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)} = <b>{formatWon(m * 2 + sc + KNIFE_DELIVERY_FEE)}</b>
+        <div className="label">이렇게 계산돼요</div>
+        <div className="bill">
+          {rows.map((e) => (
+            <div key={e.label}>
+              <span>
+                {e.label}
+                <span className="muted small" style={{ display: "block" }}>
+                  연마 {formatWon(e.q.subtotal)}
+                  {e.q.minTopUp > 0 ? " (최소 금액)" : ""} + 수거·배송 {formatWon(e.q.deliveryFee)}
+                </span>
+              </span>
+              <b style={{ whiteSpace: "nowrap" }}>{formatWon(e.q.total)}</b>
+            </div>
+          ))}
         </div>
         <p className="small muted">이가 빠지거나 녹슨 칼처럼 기본 연마로 어려우면 작업 전에 추가 금액을 먼저 알려 드리고, 동의하실 때만 작업해요.</p>
         <Link href="/order?kind=knife" className="btn">

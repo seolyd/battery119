@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { changeStatus, resetPin, revealDoorCode, saveInspection, type ActionState } from "@/app/admin/orders/[id]/actions";
 import { STATUS_LABEL, type Inspection, type Order, type OrderStatus, type Partner } from "@/lib/domain";
+import { KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 
 const KNIFE_VERB: Partial<Record<OrderStatus, string>> = {
   REPAIRING: "연마 시작",
@@ -63,7 +64,7 @@ function TransitionForm({
               inputMode="numeric"
               required
               placeholder="95000"
-              defaultValue={order.price ?? (order.items.length ? order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + order.deliveryFee : "")}
+              defaultValue={order.price ?? (order.items.length ? Math.max(order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0), KNIFE_MIN_SUBTOTAL) + order.deliveryFee : "")}
             />
           </label>
           <label className="field">

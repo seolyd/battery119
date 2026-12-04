@@ -10,6 +10,7 @@ import { ADMIN_TRANSITIONS, CATEGORY_LABEL, formatWon, STATUS_LABEL } from "@/li
 import { formatDay, nextDeliveryDate } from "@/lib/schedule";
 import { TEMPLATES } from "@/lib/notify/templates";
 import { getStore } from "@/lib/store";
+import { knifeTopUp } from "@/lib/knife";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +86,12 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                       </div>
                     ))}
                   </dd>
+                  {knifeTopUp(order) > 0 && (
+                    <>
+                      <dt>최소 금액 맞춤</dt>
+                      <dd className="mono">+{formatWon(knifeTopUp(order))}</dd>
+                    </>
+                  )}
                   <dt>수거·배송비</dt>
                   <dd className="mono">{formatWon(order.deliveryFee)}</dd>
                   <dt>칼 상태</dt>
