@@ -341,7 +341,8 @@ export type NotifyEvent =
   | "INQUIRY_ANSWERED"
   | "PIN_RESET"
   | "ADMIN_NEW_ORDER"
-  | "ADMIN_NEW_INQUIRY";
+  | "ADMIN_NEW_INQUIRY"
+  | "ADMIN_PAYMENT_REPORTED";
 
 export type NotifyChannel = "alimtalk" | "push" | "sms_manual" | "kakao_manual";
 
@@ -373,3 +374,6 @@ export interface PushSubscriptionRecord {
   userAgent: string | null;
   createdAt: string;
 }
+
+/** 고객이 '입금 완료'를 눌렀을 때 주문 기록에 남기는 문장 */
+export const PAYMENT_REPORT_NOTE = "고객이 입금 완료를 눌렀어요";

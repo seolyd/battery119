@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import {
   customerStepIndex,
@@ -84,7 +85,7 @@ export function StatusBadge({ status, admin = false, kind = "cordless" }: { stat
   return <span className={`badge ${TONE[status] ?? ""}`}>{label}</span>;
 }
 
-export function CustomerTimeline({ order }: { order: Order }) {
+export function CustomerTimeline({ order, afterPayment }: { order: Order; afterPayment?: ReactNode }) {
   const cur = customerStepIndex(order.status);
   const waiting = order.status === "REQUESTED" || order.status === "PAYMENT_PENDING";
   return (
@@ -107,11 +108,14 @@ export function CustomerTimeline({ order }: { order: Order }) {
                   : "교체 불가 판정"
                 : s.label;
         return (
-          <div key={s.label} className={state}>
-            <i />
-            {state === "now" ? <b>{label}</b> : <span>{label}</span>}
-            <small>{stepDate(order, i)}</small>
-          </div>
+          <Fragment key={s.label}>
+            <div className={state}>
+              <i />
+              {state === "now" ? <b>{label}</b> : <span>{label}</span>}
+              <small>{stepDate(order, i)}</small>
+            </div>
+            {i === 1 && order.status === "PAYMENT_PENDING" && afterPayment && <div className="tl-slot">{afterPayment}</div>}
+          </Fragment>
         );
       })}
     </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitKnifeOrder } from "@/app/(app)/order/actions";
-import { PickupFields, pickupReady, type PickupState, type Profile } from "@/components/PickupFields";
+import { BankNotice, PickupFields, pickupReady, type PickupState, type Profile } from "@/components/PickupFields";
 import { formatWon } from "@/lib/domain";
 import { KNIFE_CONDITIONS, KNIFE_DELIVERY_FEE, KNIFE_ITEMS, KNIFE_MAX_QTY, knifeQuote } from "@/lib/knife";
 import type { RuleField } from "@/lib/orderRules";
@@ -238,10 +238,11 @@ export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profi
                 <span>계좌이체</span>
               </div>
             </div>
+            {!q.needsQuote && <BankNotice bank={profile.bank} amount={formatWon(q.total)} />}
             <div className="info">
               {q.needsQuote
                 ? "특수 도구는 확인한 뒤 견적과 입금 계좌를 알려 드려요."
-                : "신청하면 바로 입금 계좌를 알려 드려요. 갈 수 없는 칼이 있으면 작업 전에 연락드려요."}
+                : "갈 수 없는 칼이 있으면 작업 전에 연락드려요."}
             </div>
           </>
         )}
@@ -273,7 +274,7 @@ export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profi
             </button>
           ) : (
             <button type="button" className="btn" disabled={pending} onClick={submit}>
-              {pending ? "신청하는 중…" : q.needsQuote ? "견적 요청하기" : "신청하고 입금 계좌 받기"}
+              {pending ? "신청하는 중…" : q.needsQuote ? "견적 요청하기" : "신청하기"}
             </button>
           )}
         </div>

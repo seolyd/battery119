@@ -8,6 +8,8 @@ export interface Profile {
   ho: string;
   phone: string;
   hasDoorCode: boolean;
+  /** 입금 계좌 안내 문장 */
+  bank: string;
 }
 
 export interface PickupState {
@@ -92,5 +94,29 @@ export function PickupFields({
         </span>
       </label>
     </>
+  );
+}
+
+/** 신청 확인 단계의 입금 안내. 입금한 뒤 '입금 완료'를 눌러 달라고 알려 준다 */
+export function BankNotice({ bank, amount }: { bank: string; amount: string }) {
+  return (
+    <div className="card accent">
+      <div className="row">
+        <b>입금 안내</b>
+        <span className="badge">계좌이체</span>
+      </div>
+      <div className="row">
+        <span className="muted small">금액</span>
+        <b className="mono">{amount}</b>
+      </div>
+      <div className="row">
+        <span className="muted small">계좌</span>
+        <b className="small" style={{ textAlign: "right" }}>
+          {bank}
+        </b>
+      </div>
+      <span className="small muted">입금자명은 신청하신 분 성함이나 동·호수로 해 주세요.</span>
+      <b style={{ color: "var(--accent)" }}>입금 후에는 내 주문 화면에서 &lsquo;입금 완료&rsquo; 버튼을 꼭 눌러 주세요.</b>
+    </div>
   );
 }

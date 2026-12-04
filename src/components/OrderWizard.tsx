@@ -7,7 +7,7 @@ import { KindIcon } from "@/components/ui";
 import { brandsOf, matches, minPrice, pickEntries, type CatalogModel } from "@/lib/catalog";
 import { CATEGORY_LABEL, formatWon, SYMPTOMS, USAGE_AGES, type Category } from "@/lib/domain";
 import type { RuleField } from "@/lib/orderRules";
-import { PickupFields, pickupReady, type Profile } from "@/components/PickupFields";
+import { BankNotice, PickupFields, pickupReady, type Profile } from "@/components/PickupFields";
 import { formatDay, VISIT_WINDOW } from "@/lib/schedule";
 
 const STEPS = ["청소기 종류", "제조사", "모델", "조건", "수거 정보", "견적 확인"];
@@ -399,7 +399,7 @@ export function OrderWizard({
                 <span>포함</span>
               </div>
               <div className="m">
-                <span>품질검사·6~12개월 보증</span>
+                <span>품질검사·6개월 보증</span>
                 <span>포함</span>
               </div>
               <div className="tot">
@@ -433,10 +433,11 @@ export function OrderWizard({
                 <span>계좌이체</span>
               </div>
             </div>
+            {!custom && price != null && <BankNotice bank={profile.bank} amount={formatWon(price)} />}
             <div className="info">
               {custom
                 ? "신청하면 모델을 확인한 뒤 견적과 입금 계좌를 알려 드려요."
-                : "신청하면 바로 입금 계좌를 알려 드려요. 교체가 불가능하면 전액 환불하고 무료로 돌려드려요."}
+                : "교체가 불가능하면 전액 환불하고 무료로 돌려드려요."}
             </div>
           </>
         )}
@@ -471,7 +472,7 @@ export function OrderWizard({
               </button>
             ) : (
               <button type="button" className="btn" disabled={pending} onClick={submit}>
-                {pending ? "신청하는 중…" : custom ? "견적 요청하기" : "신청하고 입금 계좌 받기"}
+                {pending ? "신청하는 중…" : custom ? "견적 요청하기" : "신청하기"}
               </button>
             )}
           </div>

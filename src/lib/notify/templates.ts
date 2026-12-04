@@ -131,6 +131,16 @@ export const TEMPLATES: Record<NotifyEvent, TemplateDef> = {
     toAdmin: true,
     body: `${H} 새 문의
 #{동호} · #{문의종류}
+#{내용}
+#{링크}`,
+  },
+  ADMIN_PAYMENT_REPORTED: {
+    name: "운영자: 고객 입금 완료 알림",
+    toAdmin: true,
+    body: `${H} 입금 완료 알림
+#{동호} · #{제품}
+금액: #{금액}
+통장을 확인하고 입금 확인을 눌러 주세요.
 #{링크}`,
   },
 };

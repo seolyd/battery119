@@ -8,6 +8,7 @@ const TABS = [
   { href: "/order", label: "서비스 신청", d: "M12 5v14M5 12h14" },
   { href: "/orders", label: "내 주문", d: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" },
   { href: "/me", label: "내 정보", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" },
+  { href: "/help", label: "문의하기", d: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5" },
 ];
 
 export function TabBar() {

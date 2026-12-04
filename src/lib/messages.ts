@@ -59,8 +59,12 @@ const MESSAGES: Partial<Record<NotifyEvent, (v: V) => SimpleMessage>> = {
     lines: [`${v.동호} · ${v.제품}`, v.금액],
   }),
   ADMIN_NEW_INQUIRY: (v) => ({
-    title: "새 문의",
-    lines: [`${v.동호} · ${v.문의종류}`],
+    title: `새 문의 · ${v.문의종류}`,
+    lines: [v.동호, v.내용],
+  }),
+  ADMIN_PAYMENT_REPORTED: (v) => ({
+    title: "입금 완료 알림",
+    lines: [`${v.동호} · ${v.제품}`, `${v.금액} 입금했다고 알려 왔어요. 통장을 확인해 주세요.`],
   }),
 };
 
