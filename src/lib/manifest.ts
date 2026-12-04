@@ -2,19 +2,19 @@
 export function manifestJson(startUrl: string, id: string) {
   return {
     id,
-    name: "파크리오 배터리 119",
-    short_name: "배터리 119",
-    description: "파크리오 입주민 전용 청소기 배터리 교체 서비스",
+    name: "우리단지 생활케어",
+    short_name: "생활케어",
+    description: "잠실 파크리오 입주민 전용 수거·배송 생활 서비스",
     start_url: startUrl,
     scope: "/",
     display: "standalone",
-    background_color: "#f6efe4",
-    theme_color: "#9a6a3a",
+    background_color: "#fff8f1",
+    theme_color: "#ff8a3d",
     lang: "ko",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

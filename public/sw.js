@@ -1,9 +1,9 @@
-// 파크리오 배터리 119 서비스 워커: 웹 푸시 알림을 받아서 보여 주고, 누르면 해당 화면을 연다.
+// 우리단지 생활케어 서비스 워커: 웹 푸시 알림을 받아서 보여 주고, 누르면 해당 화면을 연다.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
-  let data = { title: "파크리오 배터리 119", body: "새 소식이 있어요.", url: "/" };
+  let data = { title: "우리단지 생활케어", body: "새 소식이 있어요.", url: "/" };
   try {
     data = { ...data, ...event.data.json() };
   } catch (e) {}

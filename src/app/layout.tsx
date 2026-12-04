@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "파크리오 배터리 119",
-  description: "청소기 배터리, 이제 들고 나가지 마세요. 파크리오 주민 전용 배터리 교체 서비스.",
-  appleWebApp: { title: "배터리 119", capable: true, statusBarStyle: "default" },
+  title: "우리단지 생활케어",
+  description: "문 앞에 두면 수거하고, 다 되면 문 앞까지. 잠실 파크리오 입주민 전용 수거·배송 생활 서비스.",
+  appleWebApp: { title: "생활케어", capable: true, statusBarStyle: "default" },
   manifest: "/app.webmanifest",
 };
 
@@ -12,7 +12,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#9a6a3a",
+  themeColor: "#ff8a3d",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap"
         />
       </head>
       <body>{children}</body>

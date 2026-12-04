@@ -73,7 +73,7 @@ export function simpleMessage(event: NotifyEvent, vars: V): SimpleMessage | null
 export function smsText(event: NotifyEvent, vars: V): string | null {
   const m = simpleMessage(event, vars);
   if (!m) return null;
-  return ["[파크리오 배터리 119]", `${vars.동호} 고객님, ${m.title}.`, ...m.lines, "", "▶ 눌러서 확인하기", vars.링크].join("\n");
+  return ["[우리단지 생활케어]", `${vars.동호} 고객님, ${m.title}.`, ...m.lines, "", "▶ 눌러서 확인하기", vars.링크].join("\n");
 }
 
 /** 휴대폰 문자 앱을 여는 주소. 받는 사람과 내용이 채워진다 (아이폰·안드로이드 모두) */

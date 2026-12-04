@@ -11,7 +11,7 @@ export default async function AdminLogin() {
   return (
     <div className="shell">
       <header className="appbar">
-        <span className="title">배터리 119 관리자</span>
+        <span className="title">생활케어 관리자</span>
       </header>
       <main className="content">
         {configured ? (
