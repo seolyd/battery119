@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bankAccount } from "@/lib/bank";
 import { KnifeWizard } from "@/components/KnifeWizard";
 import { OrderWizard } from "@/components/OrderWizard";
 import { AppBar, ServiceIcon } from "@/components/ui";
@@ -21,7 +22,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   const [models, closed] = await Promise.all([store.listModels({ activeOnly: true }), store.listClosedDates()]);
   const c = session.customer;
   // 저장된 공동현관 비밀번호는 화면으로 보내지 않고, 있는지만 알려 준다
-  const profile = { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc };
+  const profile = { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc, bank: bankAccount() };
 
   if (kind === "knife") return <KnifeWizard pickupDate={pickupDateFor(new Date(), closed)} profile={profile} />;
 

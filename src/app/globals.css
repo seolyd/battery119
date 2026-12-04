@@ -112,7 +112,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: sticky;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--line);
   padding: 6px 0 calc(8px + env(safe-area-inset-bottom, 0px));
@@ -458,3 +458,12 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; }
 .qty .ctl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 22px; line-height: 1; color: var(--fg); cursor: pointer; }
 .qty .ctl button:disabled { opacity: 0.35; cursor: default; }
 #services { scroll-margin-top: 72px; }
+
+/* 가격 보기: 서비스 큰 메뉴 (청소기 | 칼갈이) */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--accent-soft); }
+.seg a { text-decoration: none; text-align: center; padding: 12px 8px; border-radius: 11px; font-size: 17px; font-weight: 700; color: var(--muted); }
+.seg a[aria-current="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.08); }
+.filters a { font-size: 15px; padding: 8px 14px; }
+
+/* 진행 상황 안 '입금 완료' 버튼 자리 */
+.tl > div.tl-slot { display: block; padding: 2px 0 16px 24px; }

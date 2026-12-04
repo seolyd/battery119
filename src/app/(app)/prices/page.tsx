@@ -24,7 +24,7 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
       <>
         <AppBar title={`${brand} 가격`} back={`/prices?kind=${kind}`} sub={CATEGORY_LABEL[kind]} />
         <main className="content">
-          <p className="lead">수거·배송, 품질검사, 6~12개월 보증이 포함된 가격이에요. 용량을 고를 수 있는 모델은 가장 낮은 가격을 보여 드려요.</p>
+          <p className="lead">수거·배송, 품질검사, 6개월 보증이 포함된 가격이에요. 용량을 고를 수 있는 모델은 가장 낮은 가격을 보여 드려요.</p>
           <div className="list">
             {models.map((m) => (
               <div key={m.id} className="item" style={{ cursor: "default" }}>
@@ -60,9 +60,7 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
     <>
       <AppBar title="가격 보기" back="/" />
       <main className="content">
-        <nav className="filters" aria-label="서비스 종류">
-          <KindTabs current={kind} />
-        </nav>
+        <KindTabs current={kind} />
         <h1 className="h2">제조사를 골라 주세요</h1>
         <div className="brands">
           {brands.map(([b, n]) => {
@@ -82,14 +80,28 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
   );
 }
 
+/** 위: 청소기 | 칼갈이 큰 메뉴. 청소기를 고르면 아래에 무선청소기 | 로봇청소기 */
 function KindTabs({ current }: { current: "cordless" | "robot" | "knife" }) {
+  const vacuum = current !== "knife";
   return (
     <>
-      {(["cordless", "robot", "knife"] as const).map((c) => (
-        <Link key={c} href={`/prices?kind=${c}`} aria-current={c === current ? "true" : undefined}>
-          {CATEGORY_LABEL[c]}
+      <nav className="seg" aria-label="서비스 종류">
+        <Link href="/prices?kind=cordless" aria-current={vacuum ? "true" : undefined}>
+          청소기 배터리
         </Link>
-      ))}
+        <Link href="/prices?kind=knife" aria-current={!vacuum ? "true" : undefined}>
+          칼갈이
+        </Link>
+      </nav>
+      {vacuum && (
+        <nav className="filters" aria-label="청소기 종류">
+          {(["cordless", "robot"] as const).map((c) => (
+            <Link key={c} href={`/prices?kind=${c}`} aria-current={c === current ? "true" : undefined}>
+              {CATEGORY_LABEL[c]}
+            </Link>
+          ))}
+        </nav>
+      )}
     </>
   );
 }
@@ -101,9 +113,7 @@ function KnifePrices() {
     <>
       <AppBar title="가격 보기" back="/" />
       <main className="content">
-        <nav className="filters" aria-label="서비스 종류">
-          <KindTabs current="knife" />
-        </nav>
+        <KindTabs current="knife" />
         <h1 className="h2">칼갈이 가격</h1>
         <p className="lead">한 개당 가격이에요. 수거·배송비 {formatWon(KNIFE_DELIVERY_FEE)}은 몇 개를 맡기든 한 번만 받아요.</p>
         <div className="list">

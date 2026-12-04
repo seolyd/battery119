@@ -4,7 +4,7 @@ import { ServiceIcon, StatusBadge } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
-import { BRAND, CELL_CLAIM, DISCLAIMER, HERO, PARKRIO_OFFICIAL_LOGO, SERVICES_INTRO, TAGLINE } from "@/lib/marketing";
+import { BRAND, DISCLAIMER, HERO, PARKRIO_OFFICIAL_LOGO, SERVICES_INTRO, TAGLINE } from "@/lib/marketing";
 import { KNIFE_DELIVERY_FEE, KNIFE_MIN_PRICE } from "@/lib/knife";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
@@ -60,20 +60,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     {
       icon: ICON.hand,
       title: "품목마다 전문 업체에 맡겨요",
-      body: `배터리는 ${CELL_CLAIM.title}로 리필하고 6~12개월 보증해 드려요. 칼은 연마 전문 업체에 맡겨요.`,
+      body: "배터리는 국내산 배터리로 리필하고 6개월 보증해 드려요. 칼은 연마 가공 전문 업체에 맡겨 드려요.",
     },
     {
       icon: ICON.won,
       title: "가격을 미리 알려 드려요",
       body: "신청할 때 금액이 바로 나오고, 계좌이체로 결제해요. 작업이 어려우면 먼저 연락드리고, 동의 없이 추가 비용을 받지 않아요.",
     },
-  ];
-
-  const steps = [
-    { t: "신청·입금", d: "품목을 고르면 가격이 바로 나와요. 계좌이체로 결제해요." },
-    { t: "문 앞에 두기", d: "포장해서 문 앞에 두세요. 저녁 7~10시에 가지러 가요." },
-    { t: "전문 업체 작업", d: "배터리 교체, 칼 연마를 전문 업체에서 해요. 진행 상황은 알림으로 알려 드려요." },
-    { t: "문 앞 배송", d: "다 되면 다시 문 앞까지 가져다 드려요. 집에 안 계셔도 괜찮아요." },
   ];
 
   return (
@@ -139,7 +132,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             <br />
             <Emph text={HERO.title[1]} />
           </h1>
-          <p className="hero2-body">{HERO.body}</p>
+          <p className="hero2-body">
+            {HERO.body.map((l) => (
+              <span key={l} style={{ display: "block" }}>
+                {l}
+              </span>
+            ))}
+          </p>
           <p className="tagline">{TAGLINE}</p>
           <div className="hero2-cta">
             <Link href="#services" className="btn">
@@ -163,7 +162,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               <ServiceIcon kind="battery" />
               <span>
                 <b className="svc-name">청소기 배터리</b>
-                <span className="svc-desc">무선청소기·로봇청소기 배터리 교체 · 6~12개월 보증</span>
+                <span className="svc-desc">무선청소기·로봇청소기 배터리 리필 · 6개월 보증</span>
                 <span className="svc-price">{formatWon(batteryFrom)}부터 · 수거·배송 포함</span>
               </span>
               <span className="svc-go" aria-hidden="true">
@@ -181,7 +180,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                 ›
               </span>
             </Link>
-            <Link className="svc soon" href="/help">
+            <Link className="svc soon" href="/help?topic=items">
               <span className="soon-icon" aria-hidden="true">
                 +
               </span>
@@ -207,22 +206,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="section">
-          <span className="section-eyebrow">이렇게 진행돼요</span>
-          <h2 className="section-title">신청부터 배송까지 집 밖으로 나갈 일이 없어요</h2>
-          <ol className="flow4">
-            {steps.map((s) => (
-              <li key={s.t}>
-                <b>{s.t}</b>
-                <span>{s.d}</span>
-              </li>
-            ))}
-          </ol>
-          <Link href="#services" className="btn">
-            서비스 신청하기
-          </Link>
         </section>
 
         <footer className="landing-foot">

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { requestPinReset, sendInquiry, type HelpState } from "@/app/(app)/help/actions";
+import { INQUIRY_TOPICS } from "@/lib/inquiry";
 
 function Msg({ s }: { s: HelpState }) {
   if (s.error)
@@ -13,10 +14,29 @@ function Msg({ s }: { s: HelpState }) {
   return s.ok ? <div className="info">{s.ok}</div> : null;
 }
 
-export function InquiryForm({ orders, defaultOrderId }: { orders: { id: string; label: string }[]; defaultOrderId: string | null }) {
+export function InquiryForm({
+  orders,
+  defaultOrderId,
+  defaultTopic,
+}: {
+  orders: { id: string; label: string }[];
+  defaultOrderId: string | null;
+  defaultTopic: string | null;
+}) {
   const [state, action, pending] = useActionState<HelpState, FormData>(sendInquiry, {});
   return (
     <form action={action} className="stack">
+      <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend style={{ marginBottom: 8 }}>어떤 문의인가요?</legend>
+        <div className="chips">
+          {INQUIRY_TOPICS.map((t) => (
+            <label key={t}>
+              <input type="radio" name="topic" value={t} defaultChecked={t === (defaultTopic ?? INQUIRY_TOPICS[0])} />
+              {t}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {orders.length > 0 && (
         <label className="field">
           어떤 주문에 대한 문의인가요? (선택)
@@ -32,7 +52,7 @@ export function InquiryForm({ orders, defaultOrderId }: { orders: { id: string; 
       )}
       <label className="field">
         문의 내용
-        <textarea name="body" required maxLength={1000} rows={5} placeholder="예: 다이슨 V10인데 목록에서 못 찾겠어요" key={state.ok ? "sent" : "draft"} />
+        <textarea name="body" required maxLength={1000} rows={5} placeholder="예: 다이슨 V10인데 목록에서 못 찾겠어요 / 운동화 세탁도 맡기고 싶어요" key={state.ok ? "sent" : "draft"} />
       </label>
       <Msg s={state} />
       <button className="btn" disabled={pending}>

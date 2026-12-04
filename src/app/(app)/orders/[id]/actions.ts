@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
-import { CUSTOMER_CANCELABLE, inWarranty } from "@/lib/domain";
+import { CUSTOMER_CANCELABLE, inWarranty, PAYMENT_REPORT_NOTE } from "@/lib/domain";
+import { notifyAdminPaymentReported } from "@/lib/notify";
 import { getStore } from "@/lib/store";
 
 async function ownOrder(orderId: string) {
@@ -30,4 +31,20 @@ export async function requestAs(orderId: string, formData: FormData) {
   await store.updateOrder(order.id, { status: "AS_REQUESTED" });
   await store.addEvent({ orderId: order.id, from: order.status, to: "AS_REQUESTED", actor: "customer", note });
   revalidatePath(`/orders/${order.id}`);
+}
+
+/** 고객이 입금했다고 알린다. 운영자에게 알림을 보내고, 10분 안에 다시 누르면 알림은 한 번만 보낸다 */
+export async function reportPayment(orderId: string): Promise<{ ok: boolean; error?: string }> {
+  const order = await ownOrder(orderId);
+  if (order.status !== "PAYMENT_PENDING") return { ok: false, error: "이미 입금이 확인됐거나 입금할 단계가 아니에요." };
+  const store = getStore();
+  const recent = (await store.listEvents(order.id)).some(
+    (e) => e.note === PAYMENT_REPORT_NOTE && Date.now() - new Date(e.createdAt).getTime() < 10 * 60_000,
+  );
+  if (!recent) {
+    await store.addEvent({ orderId: order.id, from: order.status, to: order.status, actor: "customer", note: PAYMENT_REPORT_NOTE });
+    await notifyAdminPaymentReported(order);
+  }
+  revalidatePath(`/orders/${order.id}`);
+  return { ok: true };
 }

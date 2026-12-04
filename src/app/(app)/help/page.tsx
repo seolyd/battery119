@@ -1,20 +1,21 @@
 import { InquiryForm } from "@/components/HelpForms";
 import { AppBar, toSeoulDateTime } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { inquiryText, inquiryTopic } from "@/lib/inquiry";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function Help({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
-  const { order } = await searchParams;
-  const session = await requireUser(order ? `/help?order=${order}` : "/help");
+export default async function Help({ searchParams }: { searchParams: Promise<{ order?: string; topic?: string }> }) {
+  const { order, topic } = await searchParams;
+  const session = await requireUser(order ? `/help?order=${order}` : topic === "items" ? "/help?topic=items" : "/help");
   const store = getStore();
   const [orders, inquiries] = await Promise.all([store.listOrdersByCustomer(session.userId), store.listInquiries({ customerId: session.userId })]);
   const orderLabel = new Map(orders.map((o) => [o.id, `${o.orderNo} · ${o.brand} ${o.modelName}`.slice(0, 60)]));
 
   return (
     <>
-      <AppBar title="문의하기" back="/me" />
+      <AppBar title="문의하기" back="/" />
       <main className="content">
         <p className="lead">궁금한 점을 남겨 주세요. 답변이 등록되면 알림톡으로 알려 드리고, 이 화면에서 볼 수 있어요.</p>
         {!session.customer.phone && (
@@ -25,6 +26,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ o
         <InquiryForm
           orders={orders.slice(0, 10).map((o) => ({ id: o.id, label: orderLabel.get(o.id)! }))}
           defaultOrderId={order && orderLabel.has(order) ? order : null}
+          defaultTopic={topic === "items" ? "맡길 품목 늘려주세요" : order ? "주문·진행 문의" : null}
         />
 
         {inquiries.length > 0 && (
@@ -38,7 +40,8 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ o
                     <span className={`badge ${q.status === "answered" ? "ok" : "warn"}`}>{q.status === "answered" ? "답변 완료" : "답변 대기"}</span>
                   </div>
                   {q.orderId && orderLabel.get(q.orderId) && <span className="small muted">{orderLabel.get(q.orderId)}</span>}
-                  <p style={{ whiteSpace: "pre-wrap" }}>{q.body}</p>
+                  {inquiryTopic(q.body) && <span className="small muted">{inquiryTopic(q.body)}</span>}
+                  <p style={{ whiteSpace: "pre-wrap" }}>{inquiryText(q.body)}</p>
                   {q.answer && (
                     <div className="info" style={{ color: "var(--fg)" }}>
                       <b className="small">답변 · {q.answeredAt ? toSeoulDateTime(q.answeredAt) : ""}</b>

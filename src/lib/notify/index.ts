@@ -2,6 +2,7 @@ import "server-only";
 import { CATEGORY_LABEL, formatWon, hasWarranty, kindWords, warrantyEnds, type Inquiry, type NotifyEvent, type Order } from "@/lib/domain";
 import { simpleMessage } from "@/lib/messages";
 import { phoneDigits } from "@/lib/phone";
+import { inquiryText, inquiryTopic } from "@/lib/inquiry";
 import { pushToAdmins, pushToCustomer } from "@/lib/push";
 import { formatDay, pickupDateFor, SAME_DAY_CUTOFF_HOUR, seoulToday } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
@@ -157,9 +158,20 @@ export async function notifyAdminInquiry(q: Inquiry): Promise<void> {
   const t: Target = {
     event: "ADMIN_NEW_INQUIRY",
     to: process.env.ADMIN_PHONE ?? "",
-    vars: { 동호: unit(q.dong, q.ho), 문의종류: q.kind === "pin_reset" ? "비밀번호 재설정 요청" : "일반 문의", 링크: `${appUrl()}/admin/inquiries` },
+    vars: {
+      동호: unit(q.dong, q.ho),
+      문의종류: q.kind === "pin_reset" ? "비밀번호 재설정 요청" : (inquiryTopic(q.body) ?? "일반 문의"),
+      내용: inquiryText(q.body).slice(0, 80),
+      링크: `${appUrl()}/admin/inquiries`,
+    },
     inquiryId: q.id,
   };
+  await Promise.all([push(t, null, true), t.to ? alimtalk(t) : Promise.resolve("skipped")]);
+}
+
+/** 고객이 '입금 완료'를 눌렀을 때 운영자에게 */
+export async function notifyAdminPaymentReported(order: Order): Promise<void> {
+  const t: Target = { event: "ADMIN_PAYMENT_REPORTED", to: process.env.ADMIN_PHONE ?? "", vars: { ...orderVars(order), 링크: `${appUrl()}/admin/orders/${order.id}` }, orderId: order.id };
   await Promise.all([push(t, null, true), t.to ? alimtalk(t) : Promise.resolve("skipped")]);
 }
 

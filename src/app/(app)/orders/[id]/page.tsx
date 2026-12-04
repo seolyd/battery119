@@ -2,11 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppBar, CustomerTimeline, StatusBadge, toSeoulDate } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { CATEGORY_LABEL, CUSTOMER_CANCELABLE, formatWon, hasWarranty, inWarranty, kindWords, warrantyEnds } from "@/lib/domain";
+import { CATEGORY_LABEL, CUSTOMER_CANCELABLE, formatWon, hasWarranty, PAYMENT_REPORT_NOTE, inWarranty, kindWords, warrantyEnds } from "@/lib/domain";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { PushOptIn } from "@/components/PushOptIn";
 import { pushKeys } from "@/lib/push";
+import { bankAccount } from "@/lib/bank";
 import { getStore } from "@/lib/store";
+import { PaymentReportButton } from "@/components/PaymentReportButton";
 import { cancelOrder, requestAs } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -24,8 +26,9 @@ export default async function OrderDetail({
   const store = getStore();
   const order = await store.getOrder(id);
   if (!order || order.customerId !== session.userId) notFound();
-  const [inspection, closed] = await Promise.all([store.getInspection(order.id), store.listClosedDates()]);
-  const bank = process.env.BANK_ACCOUNT || "입금 계좌는 카카오톡으로 안내해 드려요";
+  const [inspection, closed, events] = await Promise.all([store.getInspection(order.id), store.listClosedDates(), store.listEvents(order.id)]);
+  const paymentReported = events.some((e) => e.note === PAYMENT_REPORT_NOTE);
+  const bank = bankAccount();
   const warranty = inWarranty(order);
 
   return (
@@ -73,6 +76,7 @@ export default async function OrderDetail({
               </span>
             </div>
             <span className="small muted">입금자명은 신청하신 분 성함이나 {order.dong}동 {order.ho}호로 해 주세요.</span>
+            <b style={{ color: "var(--accent)" }}>입금 후에는 아래 진행 상황의 &lsquo;입금 완료&rsquo; 버튼을 꼭 눌러 주세요.</b>
           </div>
         )}
         {order.status === "PAID" && order.pickupDate && (
@@ -99,7 +103,7 @@ export default async function OrderDetail({
         <PushOptIn publicKey={pushKeys()?.publicKey ?? null} />
 
         <div className="label">진행 상황</div>
-        <CustomerTimeline order={order} />
+        <CustomerTimeline order={order} afterPayment={order.price != null ? <PaymentReportButton orderId={order.id} reported={paymentReported} /> : null} />
 
         {inspection && (
           <>

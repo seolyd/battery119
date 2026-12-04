@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { clientIp, getSession } from "@/lib/auth";
 import { LoginError, normalizeUnit } from "@/lib/loginRules";
 import { notifyAdminInquiry } from "@/lib/notify";
+import { withTopic } from "@/lib/inquiry";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { getStore } from "@/lib/store";
 
@@ -37,7 +38,7 @@ export async function sendInquiry(_: HelpState, form: FormData): Promise<HelpSta
     dong: c.dong,
     ho: c.ho,
     phone: c.phone ?? "",
-    body,
+    body: withTopic(String(form.get("topic") ?? ""), body),
   });
   await notifyAdminInquiry(q);
   revalidatePath("/help");
