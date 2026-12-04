@@ -42,7 +42,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           </Link>
           <h1 className="h2 mono">{order.orderNo}</h1>
         </div>
-        <StatusBadge status={order.status} admin />
+        <StatusBadge status={order.status} kind={order.category} admin />
       </div>
 
       {sms && (
@@ -74,23 +74,43 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <dl className="kv">
               <dt>종류</dt>
               <dd>{CATEGORY_LABEL[order.category]}</dd>
-              <dt>제조사</dt>
-              <dd>{order.brand}</dd>
-              <dt>모델</dt>
-              <dd>
-                {order.modelName}
-                {!order.modelId && <span className="badge warn" style={{ marginLeft: 6 }}>목록 밖</span>}
-              </dd>
-              {order.optionLabel && (
+              {order.category === "knife" ? (
                 <>
-                  <dt>용량</dt>
-                  <dd>{order.optionLabel}</dd>
+                  <dt>품목</dt>
+                  <dd>
+                    {order.items.map((i) => (
+                      <div key={i.code}>
+                        {i.label} {i.qty}개 × {formatWon(i.unitPrice)}
+                        {i.quote && <span className="badge warn" style={{ marginLeft: 6 }}>실물 견적</span>}
+                      </div>
+                    ))}
+                  </dd>
+                  <dt>수거·배송비</dt>
+                  <dd className="mono">{formatWon(order.deliveryFee)}</dd>
+                  <dt>칼 상태</dt>
+                  <dd>{order.symptoms.length ? order.symptoms.join(", ") : "-"}</dd>
+                </>
+              ) : (
+                <>
+                  <dt>제조사</dt>
+                  <dd>{order.brand}</dd>
+                  <dt>모델</dt>
+                  <dd>
+                    {order.modelName}
+                    {!order.modelId && <span className="badge warn" style={{ marginLeft: 6 }}>목록 밖</span>}
+                  </dd>
+                  {order.optionLabel && (
+                    <>
+                      <dt>용량</dt>
+                      <dd>{order.optionLabel}</dd>
+                    </>
+                  )}
+                  <dt>증상</dt>
+                  <dd>{order.symptoms.join(", ")}</dd>
+                  <dt>사용 기간</dt>
+                  <dd>{order.usageAge ?? "-"}</dd>
                 </>
               )}
-              <dt>증상</dt>
-              <dd>{order.symptoms.join(", ")}</dd>
-              <dt>사용 기간</dt>
-              <dd>{order.usageAge ?? "-"}</dd>
               <dt>고객 메모</dt>
               <dd>{order.memo ?? "-"}</dd>
             </dl>

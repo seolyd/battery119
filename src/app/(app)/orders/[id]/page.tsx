@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppBar, CustomerTimeline, StatusBadge, toSeoulDate } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { CATEGORY_LABEL, CUSTOMER_CANCELABLE, formatWon, inWarranty, warrantyEnds } from "@/lib/domain";
+import { CATEGORY_LABEL, CUSTOMER_CANCELABLE, formatWon, hasWarranty, inWarranty, kindWords, warrantyEnds } from "@/lib/domain";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { PushOptIn } from "@/components/PushOptIn";
 import { pushKeys } from "@/lib/push";
@@ -37,7 +37,7 @@ export default async function OrderDetail({
             <b>{order.status === "REQUESTED" ? "견적 요청이 접수됐어요" : "신청이 접수됐어요"}</b>
             <span className="small muted">
               {order.status === "REQUESTED"
-                ? "모델을 확인하고 견적을 알려 드릴게요. 견적이 나오면 이 화면에 입금 안내가 보여요."
+                ? `${kindWords(order.category).check} 확인하고 견적을 알려 드릴게요. 견적이 나오면 이 화면에 입금 안내가 보여요.`
                 : `아래 계좌로 입금해 주세요. 지금 입금하시면 ${formatDay(pickupDateFor(new Date(), closed))} ${VISIT_WINDOW}에 수거해요.`}
             </span>
           </div>
@@ -46,9 +46,10 @@ export default async function OrderDetail({
         <div className="card flat">
           <div className="row">
             <span className="small muted">
-              {CATEGORY_LABEL[order.category]} · {order.brand}
+              {CATEGORY_LABEL[order.category]}
+              {order.category === "knife" ? "" : ` · ${order.brand}`}
             </span>
-            <StatusBadge status={order.status} />
+            <StatusBadge status={order.status} kind={order.category} />
           </div>
           <b>{order.modelName}</b>
           {order.optionLabel && <span className="small">{order.optionLabel}</span>}
@@ -79,7 +80,9 @@ export default async function OrderDetail({
             <b>
               {formatDay(order.pickupDate)} {VISIT_WINDOW}에 수거해요
             </b>
-            <span className="small muted">박스에 포장해서 문 앞에 두세요. 수거하면 알려 드려요.</span>
+            <span className="small muted">
+              {order.category === "knife" ? "칼날을 종이로 감싸 봉투나 박스에 담아 문 앞에 두세요." : "박스에 포장해서 문 앞에 두세요."} 수거하면 알려 드려요.
+            </span>
           </div>
         )}
         {order.status === "DELIVERY_SCHEDULED" && order.deliveryDate && (
@@ -87,7 +90,9 @@ export default async function OrderDetail({
             <b>
               {formatDay(order.deliveryDate)} {VISIT_WINDOW}에 배송해요
             </b>
-            {order.refunded && <span className="small muted">교체가 어려워 결제 금액을 환불하고 제품을 돌려드려요.</span>}
+            {order.refunded && (
+              <span className="small muted">{order.category === "knife" ? "연마" : "교체"}가 어려워 결제 금액을 환불하고 제품을 돌려드려요.</span>
+            )}
           </div>
         )}
 
@@ -124,6 +129,23 @@ export default async function OrderDetail({
 
         <div className="label">신청 정보</div>
         <div className="bill">
+          {order.items.map((i) => (
+            <div key={i.code}>
+              <span className="m">
+                {i.label} {i.qty}개
+              </span>
+              <span>
+                {formatWon(i.unitPrice * i.qty)}
+                {i.quote && order.status === "REQUESTED" ? "부터" : ""}
+              </span>
+            </div>
+          ))}
+          {order.deliveryFee > 0 && (
+            <div>
+              <span className="m">수거·배송</span>
+              <span>{formatWon(order.deliveryFee)}</span>
+            </div>
+          )}
           <div>
             <span className="m">결제 금액</span>
             <span>{order.price != null ? formatWon(order.price) : "견적 전"}</span>
@@ -138,7 +160,7 @@ export default async function OrderDetail({
             <span className="m">신청일</span>
             <span>{formatDay(toSeoulDate(order.createdAt))}</span>
           </div>
-          {order.deliveredAt && (
+          {order.deliveredAt && hasWarranty(order.category) && (
             <div>
               <span className="m">보증 기간</span>
               <span>{formatDay(toSeoulDate(warrantyEnds(order.deliveredAt).toISOString()))}까지</span>

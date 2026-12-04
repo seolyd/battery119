@@ -38,6 +38,7 @@ export function createMemoryDb(): Db {
       { id: "partner-yongsan", name: "용산 협력업체", region: "용산", contact: null },
       { id: "partner-guro", name: "구로 협력업체", region: "구로", contact: null },
       { id: "partner-jangji", name: "장지 협력업체", region: "장지", contact: null },
+      { id: "partner-knife", name: "칼 연마 협력업체", region: "미정", contact: null },
     ],
     orders: new Map(),
     events: [],

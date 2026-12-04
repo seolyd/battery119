@@ -4,6 +4,14 @@ import { useActionState, useState } from "react";
 import { changeStatus, resetPin, revealDoorCode, saveInspection, type ActionState } from "@/app/admin/orders/[id]/actions";
 import { STATUS_LABEL, type Inspection, type Order, type OrderStatus, type Partner } from "@/lib/domain";
 
+const KNIFE_VERB: Partial<Record<OrderStatus, string>> = {
+  REPAIRING: "연마 시작",
+  QC: "연마 완료 → 마무리 점검",
+  NOT_REPAIRABLE: "연마 불가 판정",
+};
+
+const verb = (order: Order, to: OrderStatus) => (order.category === "knife" ? KNIFE_VERB[to] : undefined) ?? VERB[to] ?? STATUS_LABEL[to];
+
 const VERB: Partial<Record<OrderStatus, string>> = {
   PAYMENT_PENDING: "견적 보내기 (입금 대기로)",
   PAID: "입금 확인",
@@ -45,12 +53,18 @@ function TransitionForm({
   return (
     <form action={action}>
       <input type="hidden" name="to" value={to} />
-      <b>{back ? "불합격 → 업체로 다시 보내기" : VERB[to] ?? STATUS_LABEL[to]}</b>
+      <b>{back ? "불합격 → 업체로 다시 보내기" : verb(order, to)}</b>
       {to === "PAYMENT_PENDING" && (
         <div className="inline">
           <label className="field">
-            고객 결제 금액
-            <input name="price" inputMode="numeric" required placeholder="95000" defaultValue={order.price ?? ""} />
+            고객 결제 금액{order.deliveryFee > 0 ? ` (수거·배송비 ${order.deliveryFee.toLocaleString("ko-KR")}원 포함)` : ""}
+            <input
+              name="price"
+              inputMode="numeric"
+              required
+              placeholder="95000"
+              defaultValue={order.price ?? (order.items.length ? order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + order.deliveryFee : "")}
+            />
           </label>
           <label className="field">
             업체 원가
@@ -97,11 +111,11 @@ function TransitionForm({
       )}
       <label className="field">
         메모 (선택)
-        <input name="note" placeholder={to === "NOT_REPAIRABLE" ? "교체 불가 사유" : ""} />
+        <input name="note" placeholder={to === "NOT_REPAIRABLE" ? (order.category === "knife" ? "연마 불가 사유" : "교체 불가 사유") : ""} />
       </label>
       <Msg s={state} />
       <button className={`btn sm ${danger || back ? "danger" : ""}`} disabled={pending}>
-        {pending ? "처리 중…" : back ? "업체로 다시 보내기" : VERB[to] ?? STATUS_LABEL[to]}
+        {pending ? "처리 중…" : back ? "업체로 다시 보내기" : verb(order, to)}
       </button>
     </form>
   );
@@ -121,10 +135,11 @@ export function AdminOrderActions({
   defaultDelivery: string;
 }) {
   const [qc, qcAction, qcPending] = useActionState<ActionState, FormData>(saveInspection.bind(null, order.id), {});
-  const hideDelivery = order.status === "QC" && !inspection?.passed;
+  const knife = order.category === "knife";
+  const hideDelivery = !knife && order.status === "QC" && !inspection?.passed;
   return (
     <div className="actions">
-      {order.status === "QC" && (
+      {order.status === "QC" && !knife && (
         <form action={qcAction}>
           <b>품질검사</b>
           <label className="check">

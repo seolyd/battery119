@@ -50,7 +50,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                     <Link href={`/admin/orders/${o.id}`}>{o.orderNo}</Link>
                   </td>
                   <td>
-                    <StatusBadge status={o.status} admin />
+                    <StatusBadge status={o.status} kind={o.category} admin />
                   </td>
                   <td className="mono">
                     {o.dong}-{o.ho}

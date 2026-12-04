@@ -137,7 +137,7 @@ export default async function AdminToday() {
                   <span>
                     {o.brand} {o.modelName}
                   </span>
-                  <StatusBadge status={o.status} admin />
+                  <StatusBadge status={o.status} kind={o.category} admin />
                 </Link>
               ))}
               {atPartner.map((o) => (
@@ -147,7 +147,7 @@ export default async function AdminToday() {
                     <br />
                     <span className="small muted">업체에 맡긴 지 {STALE_DAYS}일 넘었어요</span>
                   </span>
-                  <StatusBadge status={o.status} admin />
+                  <StatusBadge status={o.status} kind={o.category} admin />
                 </Link>
               ))}
             </div>

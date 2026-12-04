@@ -410,3 +410,16 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; }
 .route-row:last-child { border-bottom: 0; }
 .route-row > a:first-child { border-bottom: 0 !important; }
 .route-row .btn { margin-right: 12px; }
+
+/* 칼·가위 개수 고르기. 70대 고객도 누르기 쉽게 버튼을 크게 */
+.qtys { display: flex; flex-direction: column; gap: 8px; }
+.qty { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.qty.on { border-color: var(--accent); background: var(--accent-soft); }
+.qty .nm { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qty .nm b { font-size: 16px; }
+.qty .nm small { color: var(--muted); font-size: 12.5px; }
+.qty .pr { font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
+.qty .ctl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.qty .ctl b { min-width: 28px; text-align: center; font-size: 18px; }
+.qty .ctl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 22px; line-height: 1; color: var(--fg); cursor: pointer; }
+.qty .ctl button:disabled { opacity: 0.35; cursor: default; }

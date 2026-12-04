@@ -5,7 +5,7 @@ import { AskForm, CopyButton, KakaoConnect } from "@/components/EasyParts";
 import { PushOptIn } from "@/components/PushOptIn";
 import { toSeoulDateTime } from "@/components/ui";
 import { formatWon } from "@/lib/domain";
-import { EASY_STEPS, easyStatus } from "@/lib/easyStatus";
+import { easySteps, easyStatus } from "@/lib/easyStatus";
 import { kakaoChatUrl } from "@/lib/kakao";
 import { pushKeys } from "@/lib/push";
 import { getStore } from "@/lib/store";
@@ -70,7 +70,7 @@ export default async function EasyOrder({ params }: { params: Promise<{ token: s
 
         {s.step >= 0 && (
           <ol className="easy-steps" aria-label="진행 단계">
-            {EASY_STEPS.map((label, i) => (
+            {easySteps(order.category).map((label, i) => (
               <li key={label} className={i < s.step || (i === s.step && s.tone === "done") ? "done" : i === s.step ? "now" : ""}>
                 <span className="dot">{i < s.step || (i === s.step && s.tone === "done") ? "✓" : i + 1}</span>
                 <span>{label}</span>

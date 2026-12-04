@@ -11,6 +11,7 @@ import {
 import { isDeliveryDay, pickupDateFor, type DateStr } from "@/lib/schedule";
 import type { NewOrder, OrderPatch } from "@/lib/store/types";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
+import { KNIFE_CONDITIONS, KNIFE_MAX_QTY, knifeQuote, knifeSummary } from "@/lib/knife";
 
 export interface OrderInput {
   category: string;
@@ -60,6 +61,8 @@ export function buildOrder(input: OrderInput, model: Model | null, customerId: s
   const base = {
     customerId,
     category,
+    items: [],
+    deliveryFee: 0,
     symptoms,
     usageAge,
     memo,
@@ -113,6 +116,51 @@ export function buildOrder(input: OrderInput, model: Model | null, customerId: s
     partnerCost,
     partnerId: model.partnerId,
     status: "PAYMENT_PENDING",
+  };
+}
+
+export interface KnifeOrderInput {
+  /** 품목 코드별 개수 */
+  qty: Record<string, number>;
+  conditions: string[];
+  memo: string | null;
+  dong: string;
+  ho: string;
+  phone: string;
+  packagingAgreed: boolean;
+}
+
+/** 칼·가위 연마 주문. 금액은 서버의 가격표로 다시 계산한다 */
+export function buildKnifeOrder(input: KnifeOrderInput, customerId: string, now: Date = new Date()): NewOrder {
+  if (!/^\d{3}$/.test(input.dong)) throw new RuleError("동은 숫자 3자리로 적어 주세요.");
+  if (!/^\d{3,4}$/.test(input.ho)) throw new RuleError("호는 숫자 3~4자리로 적어 주세요.");
+  const q = knifeQuote(input.qty ?? {});
+  if (!q.count) throw new RuleError("맡기실 칼이나 가위를 하나 이상 골라 주세요.", "model");
+  if (q.count > KNIFE_MAX_QTY) throw new RuleError(`한 번에 ${KNIFE_MAX_QTY}개까지 맡길 수 있어요.`, "model");
+  if (!isValidPhone(input.phone)) throw new RuleError("연락처를 010-1234-5678처럼 휴대폰 번호로 적어 주세요.", "pickup");
+  if (!input.packagingAgreed) throw new RuleError("포장 안내에 동의해야 신청할 수 있어요.", "pickup");
+  const conditions = (input.conditions ?? []).filter((c) => (KNIFE_CONDITIONS as readonly string[]).includes(c));
+  return {
+    customerId,
+    category: "knife",
+    brand: "칼·가위",
+    modelId: null,
+    modelName: knifeSummary(q.items),
+    optionLabel: null,
+    items: q.items,
+    deliveryFee: q.deliveryFee,
+    symptoms: conditions,
+    usageAge: null,
+    memo: input.memo?.trim().slice(0, 500) || null,
+    // 실물 확인이 필요한 품목이 있으면 견적 후 입금 (관리자는 품목별 최소 금액을 보고 견적을 낸다)
+    price: q.needsQuote ? null : q.total,
+    partnerCost: null,
+    partnerId: null,
+    status: q.needsQuote ? "REQUESTED" : "PAYMENT_PENDING",
+    dong: input.dong,
+    ho: input.ho,
+    phone: normalizePhone(input.phone),
+    packagingAgreedAt: now.toISOString(),
   };
 }
 

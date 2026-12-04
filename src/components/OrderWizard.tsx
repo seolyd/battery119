@@ -7,19 +7,12 @@ import { KindIcon } from "@/components/ui";
 import { brandsOf, matches, minPrice, pickEntries, type CatalogModel } from "@/lib/catalog";
 import { CATEGORY_LABEL, formatWon, SYMPTOMS, USAGE_AGES, type Category } from "@/lib/domain";
 import type { RuleField } from "@/lib/orderRules";
-import { isValidPhone } from "@/lib/phone";
+import { PickupFields, pickupReady, type Profile } from "@/components/PickupFields";
 import { formatDay, VISIT_WINDOW } from "@/lib/schedule";
 
-const STEPS = ["청소기 종류", "제조사", "모델", "조건", "수거 정보", "견적 확인"];
+const STEPS = ["무엇을 맡길까요", "제조사", "모델", "조건", "수거 정보", "견적 확인"];
 const SWOLLEN = "배터리가 부풀었어요";
 const FIELD_STEP: Record<RuleField, number> = { model: 2, conditions: 3, pickup: 4 };
-
-interface Profile {
-  dong: string;
-  ho: string;
-  phone: string;
-  hasDoorCode: boolean;
-}
 
 export function OrderWizard({
   catalog,
@@ -89,7 +82,7 @@ export function OrderWizard({
   const canNext = (() => {
     if (step === 2) return !!custom && !!customModel.trim() && (custom !== "brand" || !!customBrand.trim());
     if (step === 3) return symptoms.length > 0 && (!model || !model.options.length || !!option);
-    if (step === 4) return isValidPhone(phone) && (!changeDoor || doorCode.trim().length > 0) && agree;
+    if (step === 4) return pickupReady({ phone, doorCode, changeDoor, agree });
     return true;
   })();
 
@@ -142,7 +135,7 @@ export function OrderWizard({
 
         {step === 0 && (
           <>
-            <h1 className="h2">어떤 청소기 배터리를 바꿀까요?</h1>
+            <h1 className="h2">무엇을 맡기실까요?</h1>
             <div className="kinds">
               {(["cordless", "robot"] as const).map((k) => (
                 <button
@@ -167,6 +160,13 @@ export function OrderWizard({
                   </div>
                 </button>
               ))}
+              <button type="button" className="kind" onClick={() => router.push("/order?kind=knife")}>
+                <KindIcon kind="knife" />
+                <div>
+                  <b>{CATEGORY_LABEL.knife}</b>
+                  <span>식칼·과도·중식도·가위 · 여러 개 한 번에</span>
+                </div>
+              </button>
             </div>
             <div className="info">파크리오 단지 안에서 수거하고 배송해요. 수거는 월~목, 배송은 월~토 {VISIT_WINDOW}에 해요.</div>
           </>
@@ -359,59 +359,22 @@ export function OrderWizard({
         )}
 
         {step === 4 && (
-          <>
-            <h1 className="h2">수거 정보를 알려 주세요</h1>
-            <div className="card flat">
-              <div className="row">
-                <span className="small muted">수거·배송 주소</span>
-                <b>
-                  파크리오 {profile.dong}동 {profile.ho}호
-                </b>
-              </div>
-            </div>
-            {profile.hasDoorCode && !changeDoor ? (
-              <div className="card flat">
-                <div className="row">
-                  <span className="small muted">공동현관 비밀번호</span>
-                  <span>저장된 번호 사용</span>
-                </div>
-                <button type="button" className="btn sm ghost" style={{ alignSelf: "flex-start" }} onClick={() => setChangeDoor(true)}>
-                  번호가 바뀌었어요
-                </button>
-              </div>
-            ) : (
-              <label className="field">
-                공동현관 비밀번호
-                <input type="password" autoComplete="off" placeholder="예: 1234#" value={doorCode} maxLength={30} onChange={(e) => setDoorCode(e.target.value)} />
-                <span className="small">암호화해서 저장하고, 수거·배송하는 운영자만 확인해요.</span>
-              </label>
-            )}
-            <label className="field">
-              연락처
-              <input type="tel" inputMode="tel" placeholder="010-1234-5678" value={phone} maxLength={16} onChange={(e) => setPhone(e.target.value)} />
-              {phone.trim() && !isValidPhone(phone) && <span className="small" style={{ color: "var(--danger)" }}>휴대폰 번호 10~11자리를 적어 주세요.</span>}
-              <span className="small">입금 안내, 수거·배송 일정을 이 번호로 카카오 알림톡(안 되면 문자)을 보내 드려요.</span>
-            </label>
-            <div className="card accent">
-              <div className="row">
-                <b>수거 예정</b>
-                <span className="badge">{custom ? "견적 확인 후" : "입금 후"}</span>
-              </div>
-              <span>
-                {custom ? "견적을 확인하고 입금하면 수거일을 알려 드려요" : `${formatDay(pickupDate)} ${VISIT_WINDOW}`}
-              </span>
-              <span className="small muted">18시 전에 입금이 확인되면 그날 수거해요. 18시가 지나면 다음 수거일(월~목)에 가요.</span>
-            </div>
-            <label className="agree">
-              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-              <span>
-                <b>포장 안내를 확인했어요</b>
-                <span className="small muted" style={{ display: "block" }}>
-                  제품을 박스에 넣어 직접 포장한 뒤 문 앞에 두세요. 포장이 부실해 배송 중 생긴 파손은 책임지지 않아요.
-                </span>
-              </span>
-            </label>
-          </>
+          <PickupFields
+            profile={profile}
+            state={{ phone, doorCode, changeDoor, agree }}
+            onChange={(p) => {
+              if (p.phone !== undefined) setPhone(p.phone);
+              if (p.doorCode !== undefined) setDoorCode(p.doorCode);
+              if (p.changeDoor !== undefined) setChangeDoor(p.changeDoor);
+              if (p.agree !== undefined) setAgree(p.agree);
+            }}
+            pickupDate={pickupDate}
+            afterQuote={!!custom}
+            packaging={{
+              title: "포장 안내를 확인했어요",
+              body: "제품을 박스에 넣어 직접 포장한 뒤 문 앞에 두세요. 포장이 부실해 배송 중 생긴 파손은 책임지지 않아요.",
+            }}
+          />
         )}
 
         {step === 5 && kind && (

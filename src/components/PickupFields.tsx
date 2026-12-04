@@ -1,0 +1,96 @@
+"use client";
+
+import { isValidPhone } from "@/lib/phone";
+import { formatDay, VISIT_WINDOW } from "@/lib/schedule";
+
+export interface Profile {
+  dong: string;
+  ho: string;
+  phone: string;
+  hasDoorCode: boolean;
+}
+
+export interface PickupState {
+  phone: string;
+  doorCode: string;
+  changeDoor: boolean;
+  agree: boolean;
+}
+
+export function pickupReady(s: PickupState): boolean {
+  return isValidPhone(s.phone) && (!s.changeDoor || s.doorCode.trim().length > 0) && s.agree;
+}
+
+/** 수거 정보 단계 (배터리·칼 신청 공통) */
+export function PickupFields({
+  profile,
+  state,
+  onChange,
+  pickupDate,
+  afterQuote,
+  packaging,
+}: {
+  profile: Profile;
+  state: PickupState;
+  onChange: (patch: Partial<PickupState>) => void;
+  pickupDate: string;
+  /** 견적을 먼저 받아야 하는 신청이면 수거일을 미리 말하지 않는다 */
+  afterQuote: boolean;
+  /** 포장 안내 문장 */
+  packaging: { title: string; body: string };
+}) {
+  const { phone, doorCode, changeDoor, agree } = state;
+  return (
+    <>
+      <h1 className="h2">수거 정보를 알려 주세요</h1>
+      <div className="card flat">
+        <div className="row">
+          <span className="small muted">수거·배송 주소</span>
+          <b>
+            파크리오 {profile.dong}동 {profile.ho}호
+          </b>
+        </div>
+      </div>
+      {profile.hasDoorCode && !changeDoor ? (
+        <div className="card flat">
+          <div className="row">
+            <span className="small muted">공동현관 비밀번호</span>
+            <span>저장된 번호 사용</span>
+          </div>
+          <button type="button" className="btn sm ghost" style={{ alignSelf: "flex-start" }} onClick={() => onChange({ changeDoor: true })}>
+            번호가 바뀌었어요
+          </button>
+        </div>
+      ) : (
+        <label className="field">
+          공동현관 비밀번호
+          <input type="password" autoComplete="off" placeholder="예: 1234#" value={doorCode} maxLength={30} onChange={(e) => onChange({ doorCode: e.target.value })} />
+          <span className="small">암호화해서 저장하고, 수거·배송하는 운영자만 확인해요.</span>
+        </label>
+      )}
+      <label className="field">
+        연락처
+        <input type="tel" inputMode="tel" placeholder="010-1234-5678" value={phone} maxLength={16} onChange={(e) => onChange({ phone: e.target.value })} />
+        {phone.trim() && !isValidPhone(phone) && <span className="small" style={{ color: "var(--danger)" }}>휴대폰 번호 10~11자리를 적어 주세요.</span>}
+        <span className="small">입금 안내, 수거·배송 일정을 알려 드릴 때 써요. 다른 곳에 보이지 않아요.</span>
+      </label>
+      <div className="card accent">
+        <div className="row">
+          <b>수거 예정</b>
+          <span className="badge">{afterQuote ? "견적 확인 후" : "입금 후"}</span>
+        </div>
+        <span>{afterQuote ? "견적을 확인하고 입금하면 수거일을 알려 드려요" : `${formatDay(pickupDate)} ${VISIT_WINDOW}`}</span>
+        <span className="small muted">18시 전에 입금이 확인되면 그날 수거해요. 18시가 지나면 다음 수거일(월~목)에 가요.</span>
+      </div>
+      <label className="agree">
+        <input type="checkbox" checked={agree} onChange={(e) => onChange({ agree: e.target.checked })} />
+        <span>
+          <b>{packaging.title}</b>
+          <span className="small muted" style={{ display: "block" }}>
+            {packaging.body}
+          </span>
+        </span>
+      </label>
+    </>
+  );
+}

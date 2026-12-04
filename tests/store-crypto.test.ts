@@ -52,6 +52,8 @@ describe("메모리 저장소", () => {
       ho: "1203",
       phone: "010-1234-5678",
       packagingAgreedAt: new Date().toISOString(),
+      items: [],
+      deliveryFee: 0,
     };
     const a = await s.createOrder(base);
     const b = await s.createOrder(base);
