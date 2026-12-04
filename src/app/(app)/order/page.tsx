@@ -6,7 +6,7 @@ import { AppBar, ServiceIcon } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { formatWon } from "@/lib/domain";
-import { KNIFE_DELIVERY_FEE, KNIFE_MIN_PRICE } from "@/lib/knife";
+import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 import { SERVICES_INTRO } from "@/lib/marketing";
 import { pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
@@ -60,8 +60,8 @@ async function ServicePicker() {
             <ServiceIcon kind="knife" />
             <span>
               <b className="svc-name">칼갈이</b>
-              <span className="svc-desc">식칼·과도·중식도·가위 · 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)}</span>
-              <span className="svc-price">1개 {formatWon(KNIFE_MIN_PRICE)}부터</span>
+              <span className="svc-desc">식칼·과도·가위 · 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)} 별도</span>
+              <span className="svc-price">연마 {formatWon(KNIFE_MIN_SUBTOTAL)}부터</span>
             </span>
             <span className="svc-go" aria-hidden="true">
               ›

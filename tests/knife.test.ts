@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { customerStatusLabel, inWarranty, type Order } from "@/lib/domain";
 import { easyStatus, easySteps } from "@/lib/easyStatus";
-import { KNIFE_DELIVERY_FEE, KNIFE_MAX_QTY, knifeQuote, knifeSummary } from "@/lib/knife";
+import { KNIFE_DELIVERY_FEE, KNIFE_MAX_QTY, knifeQuote, knifeSummary, knifeTopUp } from "@/lib/knife";
 import { simpleMessage, smsText } from "@/lib/messages";
 import { orderVars } from "@/lib/notify";
 import { buildKnifeOrder, RuleError, type KnifeOrderInput } from "@/lib/orderRules";
@@ -18,14 +18,34 @@ const input = (over: Partial<KnifeOrderInput> = {}): KnifeOrderInput => ({
 });
 
 describe("칼 연마 금액", () => {
-  it("품목별 금액에 수거·배송비 1만 원을 한 번 더한다", () => {
+  it("연마 금액은 최소 2만 원, 수거·배송비 1만 원은 따로", () => {
     const q = knifeQuote({ medium: 2, scissors: 1 });
-    expect(q.subtotal).toBe(6000 * 2 + 2000);
+    expect(q.itemsTotal).toBe(6000 * 2 + 2000);
+    expect(q.subtotal).toBe(20000);
+    expect(q.minTopUp).toBe(6000);
     expect(q.deliveryFee).toBe(KNIFE_DELIVERY_FEE);
     expect(KNIFE_DELIVERY_FEE).toBe(10000);
-    expect(q.total).toBe(24000);
+    expect(q.total).toBe(30000);
     expect(q.count).toBe(3);
     expect(q.needsQuote).toBe(false);
+  });
+
+  it("소형칼 1~6개는 2만 원, 7개는 21,000원 (+ 수거·배송비)", () => {
+    expect(knifeQuote({ small: 1 }).total).toBe(30000);
+    expect(knifeQuote({ small: 6 }).subtotal).toBe(20000);
+    expect(knifeQuote({ small: 7 }).subtotal).toBe(21000);
+    expect(knifeQuote({ small: 7 }).minTopUp).toBe(0);
+    expect(knifeQuote({ small: 7 }).total).toBe(31000);
+  });
+
+  it("중식도·정육도·특수 도구는 받지 않는다", () => {
+    expect(knifeQuote({ chinese: 1, butcher: 1, special: 1 }).count).toBe(0);
+  });
+
+  it("저장된 주문에서 최소 금액 맞춤분을 다시 계산한다", () => {
+    expect(knifeTopUp({ items: [{ unitPrice: 3000, qty: 1 }], deliveryFee: 10000, price: 30000 })).toBe(17000);
+    expect(knifeTopUp({ items: [{ unitPrice: 3000, qty: 7 }], deliveryFee: 10000, price: 31000 })).toBe(0);
+    expect(knifeTopUp({ items: [{ unitPrice: 6000, qty: 2 }], deliveryFee: 10000, price: 22000 })).toBe(0);
   });
 
   it("아무것도 고르지 않으면 수거·배송비도 없다", () => {
@@ -33,12 +53,8 @@ describe("칼 연마 금액", () => {
   });
 
   it("모르는 품목, 0개 이하, 숫자가 아닌 값은 버린다", () => {
-    const q = knifeQuote({ hacked: 5, small: -1, large: Number.NaN, chinese: 1.7 });
-    expect(q.items.map((i) => [i.code, i.qty])).toEqual([["chinese", 1]]);
-  });
-
-  it("특수 도구가 있으면 견적이 필요하다", () => {
-    expect(knifeQuote({ special: 1 }).needsQuote).toBe(true);
+    const q = knifeQuote({ hacked: 5, small: -1, large: Number.NaN, medium: 1.7 });
+    expect(q.items.map((i) => [i.code, i.qty])).toEqual([["medium", 1]]);
   });
 
   it("요약 이름을 만든다", () => {
@@ -51,16 +67,10 @@ describe("칼 연마 주문 만들기", () => {
     const o = buildKnifeOrder(input(), "c1");
     expect(o.category).toBe("knife");
     expect(o.status).toBe("PAYMENT_PENDING");
-    expect(o.price).toBe(24000);
+    expect(o.price).toBe(30000);
     expect(o.deliveryFee).toBe(10000);
     expect(o.items).toHaveLength(2);
     expect(o.modelId).toBeNull();
-  });
-
-  it("특수 도구가 있으면 견적 전 상태", () => {
-    const o = buildKnifeOrder(input({ qty: { special: 1, small: 1 } }), "c1");
-    expect(o.status).toBe("REQUESTED");
-    expect(o.price).toBeNull();
   });
 
   it("칼 상태는 정해진 것만 남긴다", () => {

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { submitKnifeOrder } from "@/app/(app)/order/actions";
 import { BankNotice, PickupFields, pickupReady, type PickupState, type Profile } from "@/components/PickupFields";
 import { formatWon } from "@/lib/domain";
-import { KNIFE_CONDITIONS, KNIFE_DELIVERY_FEE, KNIFE_ITEMS, KNIFE_MAX_QTY, knifeQuote } from "@/lib/knife";
+import { KNIFE_CONDITIONS, KNIFE_DELIVERY_FEE, KNIFE_ITEMS, KNIFE_MAX_QTY, KNIFE_MIN_SUBTOTAL, knifeQuote } from "@/lib/knife";
 import type { RuleField } from "@/lib/orderRules";
 import { formatDay, VISIT_WINDOW } from "@/lib/schedule";
 
@@ -134,7 +134,14 @@ export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profi
               })}
             </div>
             {full && <div className="info">한 번에 {KNIFE_MAX_QTY}개까지 맡길 수 있어요. 더 있으면 다음에 한 번 더 신청해 주세요.</div>}
-            <div className="info">수거·배송비는 개수와 상관없이 한 번에 {formatWon(KNIFE_DELIVERY_FEE)}이에요. 여러 개를 한 번에 맡기시면 이득이에요.</div>
+            <div className="info">
+              연마 금액은 최소 {formatWon(KNIFE_MIN_SUBTOTAL)}이에요. 개당 가격을 더한 금액이 {formatWon(KNIFE_MIN_SUBTOTAL)}을 넘으면 더한 금액을 받아요. 수거·배송비 {formatWon(KNIFE_DELIVERY_FEE)}은 따로 한 번만 받아요.
+            </div>
+            {q.count > 0 && q.minTopUp > 0 && (
+              <div className="info">
+                지금은 개당 합계가 {formatWon(q.itemsTotal)}이라 최소 금액 {formatWon(KNIFE_MIN_SUBTOTAL)}이 적용돼요. {formatWon(q.minTopUp)}어치 더 맡기셔도 금액이 같아요.
+              </div>
+            )}
           </>
         )}
 
@@ -197,6 +204,12 @@ export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profi
                   </span>
                 </div>
               ))}
+              {q.minTopUp > 0 && (
+                <div className="m">
+                  <span>최소 연마 금액 맞춤</span>
+                  <span>+{formatWon(q.minTopUp)}</span>
+                </div>
+              )}
               <div className="m">
                 <span>수거·배송</span>
                 <span>{formatWon(q.deliveryFee)}</span>

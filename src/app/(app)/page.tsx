@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
 import { BRAND, DISCLAIMER, HERO, PARKRIO_OFFICIAL_LOGO, SERVICES_INTRO, TAGLINE } from "@/lib/marketing";
-import { KNIFE_DELIVERY_FEE, KNIFE_MIN_PRICE } from "@/lib/knife";
+import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
 
@@ -173,8 +173,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               <ServiceIcon kind="knife" />
               <span>
                 <b className="svc-name">칼갈이</b>
-                <span className="svc-desc">식칼·과도·중식도·가위를 한 번에 · 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)}</span>
-                <span className="svc-price">1개 {formatWon(KNIFE_MIN_PRICE)}부터</span>
+                <span className="svc-desc">식칼·과도·가위를 한 번에 · 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)} 별도</span>
+                <span className="svc-price">연마 {formatWon(KNIFE_MIN_SUBTOTAL)}부터</span>
               </span>
               <span className="svc-go" aria-hidden="true">
                 ›

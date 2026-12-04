@@ -19,13 +19,13 @@ export const KNIFE_ITEMS: KnifeItem[] = [
   { code: "small", label: "소형칼", hint: "날 길이 10cm 이하 · 과도 등", price: 3000 },
   { code: "medium", label: "중형칼", hint: "날 길이 20cm 이하 · 식칼·산토쿠 등", price: 6000 },
   { code: "large", label: "대형칼", hint: "날 길이 20cm 넘음 · 셰프나이프·회칼 등", price: 8000 },
-  { code: "chinese", label: "중식도", hint: "넓적한 중국식 칼", price: 10000 },
-  { code: "butcher", label: "정육도", hint: "정육칼·뼈칼·우도 등", price: 10000 },
-  { code: "special", label: "기타 특수 도구", hint: "원예가위·미용가위 등 · 실물 확인 후 견적", price: 3000, quote: true },
 ];
 
 /** 칼 상태. 기본 연마로 어려우면 작업 전에 추가 금액을 알리고 동의를 받는다 */
 export const KNIFE_CONDITIONS = ["날에 이가 빠졌어요", "녹이 슬었어요", "칼끝이 부러졌어요", "날이 휘었어요"] as const;
+
+/** 연마 최소 금액. 품목 합계가 이보다 적어도 이 금액을 받는다 (소형칼 6개까지 2만 원, 7개면 21,000원) */
+export const KNIFE_MIN_SUBTOTAL = 20000;
 
 /** 수거·배송비 (주문 한 건당) */
 export const KNIFE_DELIVERY_FEE = 10000;
@@ -35,7 +35,12 @@ export const KNIFE_MAX_QTY = 20;
 
 export interface KnifeQuote {
   items: OrderItem[];
+  /** 품목별 금액의 합 */
+  itemsTotal: number;
+  /** 연마 금액 = max(품목 합계, 최소 금액) */
   subtotal: number;
+  /** 최소 금액을 맞추느라 더한 금액 (0이면 해당 없음) */
+  minTopUp: number;
   deliveryFee: number;
   total: number;
   /** 실물 확인이 필요한 품목이 있는지. 있으면 견적 확인 후 입금한다 */
@@ -51,10 +56,20 @@ export function knifeQuote(qty: Record<string, number>): KnifeQuote {
     if (!Number.isFinite(n) || n <= 0) continue;
     items.push({ code: it.code, label: it.label, qty: n, unitPrice: it.price, quote: !!it.quote });
   }
-  const subtotal = items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+  const itemsTotal = items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
   const count = items.reduce((s, i) => s + i.qty, 0);
+  const subtotal = count ? Math.max(itemsTotal, KNIFE_MIN_SUBTOTAL) : 0;
   const deliveryFee = count ? KNIFE_DELIVERY_FEE : 0;
-  return { items, subtotal, deliveryFee, total: subtotal + deliveryFee, needsQuote: items.some((i) => i.quote), count };
+  return {
+    items,
+    itemsTotal,
+    subtotal,
+    minTopUp: subtotal - itemsTotal,
+    deliveryFee,
+    total: subtotal + deliveryFee,
+    needsQuote: items.some((i) => i.quote),
+    count,
+  };
 }
 
 /** "중형칼 2개 · 일반 가위 1개" */
@@ -62,4 +77,12 @@ export function knifeSummary(items: Pick<OrderItem, "label" | "qty">[]): string 
   return items.map((i) => `${i.label} ${i.qty}개`).join(" · ");
 }
 
-export const KNIFE_MIN_PRICE = Math.min(...KNIFE_ITEMS.map((i) => i.price));
+/** 칼갈이 최소 결제 금액 (연마 최소 금액 + 수거·배송비) */
+export const KNIFE_MIN_TOTAL = KNIFE_MIN_SUBTOTAL + KNIFE_DELIVERY_FEE;
+
+/** 저장된 주문의 품목으로 연마 최소 금액 맞춤분을 다시 계산한다 (예전 주문은 0) */
+export function knifeTopUp(order: { items: Pick<OrderItem, "unitPrice" | "qty">[]; deliveryFee: number; price: number | null }): number {
+  if (!order.items.length || order.price == null) return 0;
+  const itemsTotal = order.items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+  return Math.max(0, Math.min(order.price - itemsTotal - order.deliveryFee, KNIFE_MIN_SUBTOTAL - itemsTotal));
+}
