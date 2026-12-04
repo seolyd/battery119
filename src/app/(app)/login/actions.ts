@@ -14,7 +14,7 @@ import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { burnPinCheck, hashPin, verifyPin } from "@/lib/pin";
 import { customerSession } from "@/lib/session";
 import { getStore } from "@/lib/store";
-import { UnitTakenError } from "@/lib/store/types";
+import { isUnitTaken } from "@/lib/store/types";
 
 export interface AuthState {
   error?: string;
@@ -88,7 +88,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     uid = c.id;
   } catch (e) {
     if (e instanceof LoginError) return { ...keep, error: e.message };
-    if (e instanceof UnitTakenError)
+    if (isUnitTaken(e))
       return { ...keep, error: "이미 가입된 세대예요. 로그인해 주세요. 비밀번호를 모르면 로그인 화면의 '비밀번호를 잊으셨나요?'를 눌러 주세요." };
     console.error("signup failed", e);
     return { ...keep, error: "가입하지 못했어요. 잠시 후 다시 시도해 주세요." };

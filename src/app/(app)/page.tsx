@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { entryCount, minPrice, toCatalog } from "@/lib/catalog";
 import { CUSTOMER_STEPS, customerStepIndex, formatWon, isActive } from "@/lib/domain";
 import { BRAND, CELL_CLAIM, DISCLAIMER, HERO, PARKRIO_OFFICIAL_LOGO, TAGLINE, WARRANTY_CLAIM } from "@/lib/marketing";
+import { KNIFE_DELIVERY_FEE, KNIFE_MIN_PRICE } from "@/lib/knife";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
 
@@ -98,7 +99,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                     <b style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {o.brand} {o.modelName}
                     </b>
-                    <StatusBadge status={o.status} />
+                    <StatusBadge status={o.status} kind={o.category} />
                   </div>
                   <div className="progress">
                     <i style={{ width: `${pct}%` }} />
@@ -107,7 +108,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                     {o.status === "PAYMENT_PENDING" && o.price ? `${formatWon(o.price)} 입금을 기다리고 있어요` : null}
                     {o.status === "PAID" && o.pickupDate ? `${formatDay(o.pickupDate)} ${VISIT_WINDOW} 수거 예정` : null}
                     {o.status === "DELIVERY_SCHEDULED" && o.deliveryDate ? `${formatDay(o.deliveryDate)} ${VISIT_WINDOW} 배송 예정` : null}
-                    {o.status === "REQUESTED" ? "모델을 확인하고 견적을 알려 드릴게요" : null}
+                    {o.status === "REQUESTED" ? `${o.category === "knife" ? "칼을" : "모델을"} 확인하고 견적을 알려 드릴게요` : null}
                   </span>
                 </Link>
               );
@@ -137,7 +138,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               지금 수리 신청하기
             </Link>
             <Link href="/prices" className="btn ghost">
-              모델별 가격 보기
+              가격 보기
             </Link>
           </div>
           <p className="hero2-note">
@@ -176,7 +177,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
         <section className="section" id="order">
           <span className="section-eyebrow">수리 신청</span>
-          <h2 className="section-title">어떤 청소기 배터리를 바꿀까요?</h2>
+          <h2 className="section-title">무엇을 맡기실까요?</h2>
           <div className="kinds">
             <Link className="kind" href="/order?kind=cordless">
               <KindIcon kind="cordless" />
@@ -196,8 +197,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                 </span>
               </div>
             </Link>
+            <Link className="kind" href="/order?kind=knife">
+              <KindIcon kind="knife" />
+              <div>
+                <b>칼·가위 연마</b>
+                <span>
+                  식칼·과도·중식도·가위 · 1개 {formatWon(KNIFE_MIN_PRICE)}부터 + 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)}
+                </span>
+              </div>
+            </Link>
           </div>
-          <p className="small muted">가격에는 수거·배송, 품질검사, 보증이 모두 포함돼 있어요. 목록에 없는 모델도 사진을 보내 주시면 확인해 드려요.</p>
+          <p className="small muted">배터리 가격에는 수거·배송, 품질검사, 보증이 모두 포함돼 있어요. 목록에 없는 모델도 사진을 보내 주시면 확인해 드려요.</p>
         </section>
 
         <footer className="landing-foot">

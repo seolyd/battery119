@@ -64,7 +64,8 @@ export async function changeStatus(orderId: string, _: ActionState, formData: Fo
       closed,
     );
 
-    if (to === "DELIVERY_SCHEDULED" && order.status === "QC") {
+    // 칼 연마는 배터리 품질검사(충전·발열) 항목이 없어서 검사 기록 없이 배송을 잡는다
+    if (to === "DELIVERY_SCHEDULED" && order.status === "QC" && order.category !== "knife") {
       const ins = await store.getInspection(order.id);
       if (!ins?.passed) return { error: "품질검사를 통과해야 배송을 잡을 수 있어요." };
     }

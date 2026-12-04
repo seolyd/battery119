@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { encryptDoorCode } from "@/lib/crypto";
-import { buildOrder, RuleError, type OrderInput, type RuleField } from "@/lib/orderRules";
+import { buildKnifeOrder, buildOrder, RuleError, type KnifeOrderInput, type OrderInput, type RuleField } from "@/lib/orderRules";
+import type { Customer } from "@/lib/domain";
+import type { NewOrder } from "@/lib/store/types";
 import { notifyAdminOrder, notifyOrder } from "@/lib/notify";
 import { getStore } from "@/lib/store";
 
@@ -17,19 +19,33 @@ export interface SubmitResult {
 export type WizardInput = Omit<OrderInput, "dong" | "ho"> & { doorCode: string };
 
 export async function submitOrder(input: WizardInput): Promise<SubmitResult> {
+  return place(input.doorCode, async (customer) => {
+    const store = getStore();
+    const model = input.modelId ? await store.getModel(input.modelId) : null;
+    if (input.modelId && !model) throw new RuleError("모델 정보를 찾을 수 없어요. 처음부터 다시 골라 주세요.");
+    return buildOrder({ ...input, dong: customer.dong, ho: customer.ho }, model, customer.id);
+  });
+}
+
+export type KnifeWizardInput = Omit<KnifeOrderInput, "dong" | "ho"> & { doorCode: string };
+
+export async function submitKnifeOrder(input: KnifeWizardInput): Promise<SubmitResult> {
+  return place(input.doorCode, async (customer) => buildKnifeOrder({ ...input, dong: customer.dong, ho: customer.ho }, customer.id));
+}
+
+/** 주문을 저장하고 알림을 보낸 뒤 주문 화면으로 보낸다 (배터리·칼 공통) */
+async function place(rawDoorCode: string, build: (customer: Customer) => Promise<NewOrder>): Promise<SubmitResult> {
   const session = await getSession();
   if (!session) return { error: "로그인이 풀렸어요. 다시 로그인한 뒤 신청해 주세요." };
   const { customer } = session;
   const store = getStore();
-  const doorCode = input.doorCode.trim();
+  const doorCode = (rawDoorCode ?? "").trim();
 
   let orderId: string;
   try {
     if (!doorCode && !customer.doorCodeEnc) throw new RuleError("공동현관 비밀번호를 적어 주세요.", "pickup");
     if (doorCode.length > 30) throw new RuleError("공동현관 비밀번호가 너무 길어요.", "pickup");
-    const model = input.modelId ? await store.getModel(input.modelId) : null;
-    if (input.modelId && !model) return { error: "모델 정보를 찾을 수 없어요. 처음부터 다시 골라 주세요." };
-    const draft = buildOrder({ ...input, dong: customer.dong, ho: customer.ho }, model, customer.id);
+    const draft = await build(customer);
     const order = await store.createOrder(draft);
     await store.addEvent({ orderId: order.id, from: null, to: order.status, actor: "customer", note: "신청 접수" });
     await store.updateCustomer(customer.id, {

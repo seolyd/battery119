@@ -18,7 +18,7 @@ export default async function Orders() {
         {orders.length === 0 ? (
           <div className="card flat" style={{ alignItems: "center", textAlign: "center", padding: 28 }}>
             <b>아직 신청한 수리가 없어요</b>
-            <span className="small muted">무선청소기나 로봇청소기 배터리를 집 앞에서 맡기고 받아 보세요.</span>
+            <span className="small muted">청소기 배터리, 칼·가위를 집 앞에서 맡기고 받아 보세요.</span>
             <Link href="/order" className="btn" style={{ marginTop: 8 }}>
               수리 신청하기
             </Link>
@@ -37,7 +37,7 @@ export default async function Orders() {
                   </span>
                 </span>
                 <span className="pr">
-                  <StatusBadge status={o.status} />
+                  <StatusBadge status={o.status} kind={o.category} />
                   <small>{o.price != null ? formatWon(o.price) : "견적 전"}</small>
                 </span>
               </Link>

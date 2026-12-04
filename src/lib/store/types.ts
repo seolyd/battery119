@@ -39,7 +39,14 @@ export type CustomerPatch = Partial<Pick<Customer, "name" | "phone" | "doorCodeE
 export type NewCustomer = Pick<Customer, "dong" | "ho" | "pinHash"> & Partial<Pick<Customer, "name" | "phone">>;
 
 /** 이미 가입된 세대에 다시 가입하려 할 때 */
-export class UnitTakenError extends Error {}
+export class UnitTakenError extends Error {
+  readonly code = "UNIT_TAKEN";
+}
+
+/** 빌드하면 저장소와 화면 코드가 다른 묶음에 들어가 instanceof가 틀릴 수 있어서 표시값으로 확인한다 */
+export function isUnitTaken(e: unknown): boolean {
+  return e instanceof UnitTakenError || (typeof e === "object" && e !== null && (e as { code?: unknown }).code === "UNIT_TAKEN");
+}
 
 export type ModelPatch = Partial<Pick<Model, "partnerCost" | "price" | "options" | "partnerId" | "active" | "protectCircuitFee">>;
 

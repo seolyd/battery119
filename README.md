@@ -91,7 +91,7 @@ npm run seed:sql                  # supabase/seed.sql, migrations/0004_model_var
 2. 이 저장소의 `supabase/migrations/0001_init.sql` 내용을 전부 붙여 넣고 **Run**
 3. 새 쿼리에 `supabase/migrations/0002_grants.sql` 내용을 붙여 넣고 **Run** (앱 서버에 표 권한 주기. 빠뜨리면 `permission denied for table` 오류가 나요)
 4. 새 쿼리에 `supabase/seed.sql` 내용을 붙여 넣고 **Run** (협력업체 4곳, 모델 191개)
-   그다음 `supabase/migrations/0004_model_variants.sql`, `0005_inquiries_notifications.sql`, `0006_links_push.sql`, `0007_kakao_link.sql`도 차례로 **Run**
+   그다음 `supabase/migrations/0004_model_variants.sql`, `0005_inquiries_notifications.sql`, `0006_links_push.sql`, `0007_kakao_link.sql`, `0008_knife_service.sql`도 차례로 **Run**
 5. 왼쪽 **Table Editor**에서 `models` 표에 191줄이 보이면 성공
 
 > `supabase/migrations/0004_model_variants.sql`은 새로 만들 때도 실행해도 되고(아무 변화 없음), 11월 22일 전에 만든 DB에는 꼭 실행해야 합니다 (모델 나누기).

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppBar } from "@/components/ui";
 import { brandsOf, minPrice, toCatalog } from "@/lib/catalog";
 import { CATEGORY_LABEL, formatWon, type Category } from "@/lib/domain";
+import { KNIFE_DELIVERY_FEE, KNIFE_ITEMS } from "@/lib/knife";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 // 모델별 가격: 종류 → 제조사 → 그 제조사의 모델 목록 순서로 본다
 export default async function Prices({ searchParams }: { searchParams: Promise<{ kind?: string; brand?: string }> }) {
   const sp = await searchParams;
+  if (sp.kind === "knife") return <KnifePrices />;
   const kind: Category = sp.kind === "robot" ? "robot" : "cordless";
   const catalog = toCatalog(await getStore().listModels({ activeOnly: true }));
   const brands = brandsOf(catalog, kind);
@@ -56,14 +58,10 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <AppBar title="모델별 가격" back="/" />
+      <AppBar title="가격 보기" back="/" />
       <main className="content">
-        <nav className="filters" aria-label="청소기 종류">
-          {(["cordless", "robot"] as const).map((c) => (
-            <Link key={c} href={`/prices?kind=${c}`} aria-current={c === kind ? "true" : undefined}>
-              {CATEGORY_LABEL[c]}
-            </Link>
-          ))}
+        <nav className="filters" aria-label="서비스 종류">
+          <KindTabs current={kind} />
         </nav>
         <h1 className="h2">제조사를 골라 주세요</h1>
         <div className="brands">
@@ -79,6 +77,62 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
             );
           })}
         </div>
+      </main>
+    </>
+  );
+}
+
+function KindTabs({ current }: { current: "cordless" | "robot" | "knife" }) {
+  return (
+    <>
+      {(["cordless", "robot", "knife"] as const).map((c) => (
+        <Link key={c} href={`/prices?kind=${c}`} aria-current={c === current ? "true" : undefined}>
+          {CATEGORY_LABEL[c]}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+function KnifePrices() {
+  const price = (code: string) => KNIFE_ITEMS.find((i) => i.code === code)?.price ?? 0;
+  const [m, sc] = [price("medium"), price("scissors")];
+  return (
+    <>
+      <AppBar title="가격 보기" back="/" />
+      <main className="content">
+        <nav className="filters" aria-label="서비스 종류">
+          <KindTabs current="knife" />
+        </nav>
+        <h1 className="h2">칼·가위 연마 가격</h1>
+        <p className="lead">한 개당 가격이에요. 수거·배송비 {formatWon(KNIFE_DELIVERY_FEE)}은 몇 개를 맡기든 한 번만 받아요.</p>
+        <div className="list">
+          {KNIFE_ITEMS.map((it) => (
+            <div key={it.code} className="item" style={{ cursor: "default" }}>
+              <span className="nm">
+                {it.label}
+                <span className="muted" style={{ display: "block", fontSize: 12 }}>
+                  {it.hint}
+                </span>
+              </span>
+              <span className="pr">
+                {formatWon(it.price)}
+                {it.quote && <small>부터</small>}
+              </span>
+            </div>
+          ))}
+          <div className="item" style={{ cursor: "default" }}>
+            <span className="nm">수거·배송 (주문 1건)</span>
+            <span className="pr">{formatWon(KNIFE_DELIVERY_FEE)}</span>
+          </div>
+        </div>
+        <div className="info">
+          예: 중형칼 2개 + 가위 1개 = {formatWon(m)}×2 + {formatWon(sc)} + 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)} = <b>{formatWon(m * 2 + sc + KNIFE_DELIVERY_FEE)}</b>
+        </div>
+        <p className="small muted">이가 빠지거나 녹슨 칼처럼 기본 연마로 어려우면 작업 전에 추가 금액을 먼저 알려 드리고, 동의하실 때만 작업해요.</p>
+        <Link href="/order?kind=knife" className="btn">
+          칼·가위 연마 신청하기
+        </Link>
       </main>
     </>
   );

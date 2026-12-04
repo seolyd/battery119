@@ -1,11 +1,46 @@
 // 파크리오 배터리 119의 핵심 도메인 타입과 주문 상태 규칙.
 
+/** 배터리 모델 목록의 종류 */
 export type Category = "cordless" | "robot";
 
-export const CATEGORY_LABEL: Record<Category, string> = {
+/** 주문 종류. 배터리 교체 두 가지와 칼·가위 연마 */
+export type OrderKind = Category | "knife";
+
+export const CATEGORY_LABEL: Record<OrderKind, string> = {
   cordless: "무선청소기",
   robot: "로봇청소기",
+  knife: "칼·가위 연마",
 };
+
+/** 주문 종류별로 고객에게 쓰는 말 */
+export interface KindWords {
+  /** "배터리 교체" / "칼 연마" */
+  work: string;
+  /** 작업 중일 때 한 문장 */
+  doing: string;
+  /** 작업이 끝났을 때 알림 제목 */
+  done: string;
+  /** 작업할 수 없을 때 */
+  cannot: string;
+  /** 견적 전 확인하는 대상 */
+  check: string;
+}
+
+export function kindWords(kind: OrderKind): KindWords {
+  return kind === "knife"
+    ? { work: "칼 연마", doing: "칼을 날카롭게 갈고 있어요", done: "칼 연마가 끝났어요", cannot: "이 칼은 갈 수 없어요", check: "칼 상태를" }
+    : { work: "배터리 교체", doing: "배터리를 새로 바꾸고 있어요", done: "배터리 교체가 끝났어요", cannot: "이 제품은 배터리를 바꿀 수 없어요", check: "모델을" };
+}
+
+/** 칼 연마처럼 여러 개를 맡기는 주문의 품목 */
+export interface OrderItem {
+  code: string;
+  label: string;
+  qty: number;
+  unitPrice: number;
+  /** 실물 확인 후 견적 품목 (unitPrice는 최소 금액) */
+  quote?: boolean;
+}
 
 export interface ModelOption {
   label: string;
@@ -78,7 +113,7 @@ export interface Order {
   /** 문자에 넣는 바로가기 링크(/s/코드)의 코드. 로그인 없이 이 주문을 볼 수 있다 */
   accessToken: string;
   customerId: string;
-  category: Category;
+  category: OrderKind;
   brand: string;
   modelId: string | null;
   /** 목록에 없는 모델일 때 고객이 적은 이름, 있으면 모델명 스냅샷 */
@@ -87,6 +122,10 @@ export interface Order {
   symptoms: string[];
   usageAge: string | null;
   memo: string | null;
+  /** 칼 연마 품목 (배터리 주문은 빈 배열) */
+  items: OrderItem[];
+  /** 결제 금액에 들어 있는 수거·배송비 */
+  deliveryFee: number;
   /** 고객 결제 금액. 목록 밖 모델은 견적 전까지 null */
   price: number | null;
   partnerCost: number | null;
@@ -160,6 +199,19 @@ export const CUSTOMER_STATUS_LABEL: Record<OrderStatus, string> = {
   REPAIRING: "배터리 교체 중",
 };
 
+/** 고객 화면용 상태 이름 (주문 종류에 맞게) */
+export function customerStatusLabel(status: OrderStatus, kind: OrderKind): string {
+  if (kind !== "knife") return CUSTOMER_STATUS_LABEL[status];
+  const knife: Partial<Record<OrderStatus, string>> = {
+    REQUESTED: "칼 확인 중",
+    AT_PARTNER: "칼 상태 확인",
+    REPAIRING: "칼 연마 중",
+    QC: "마무리 점검",
+    NOT_REPAIRABLE: "연마 불가",
+  };
+  return knife[status] ?? CUSTOMER_STATUS_LABEL[status];
+}
+
 /** 고객 타임라인 단계. 각 단계에 도달했다고 보는 상태들 */
 export const CUSTOMER_STEPS: { label: string; reachedBy: OrderStatus[] }[] = [
   { label: "신청 접수", reachedBy: [] },
@@ -171,6 +223,13 @@ export const CUSTOMER_STEPS: { label: string; reachedBy: OrderStatus[] }[] = [
   { label: "배송 예정", reachedBy: ["DELIVERY_SCHEDULED"] },
   { label: "배송 완료", reachedBy: ["DELIVERED"] },
 ];
+
+/** 주문 종류에 맞는 고객 타임라인. 단계 수와 순서는 같고 이름만 다르다 */
+export function customerSteps(kind: OrderKind): { label: string; reachedBy: OrderStatus[] }[] {
+  if (kind !== "knife") return CUSTOMER_STEPS;
+  const names: Record<number, string> = { 3: "칼 상태 확인", 4: "칼 연마", 5: "마무리 점검" };
+  return CUSTOMER_STEPS.map((s, i) => (names[i] ? { ...s, label: names[i] } : s));
+}
 
 const FLOW: OrderStatus[] = [
   "REQUESTED",
@@ -233,8 +292,13 @@ export function warrantyEnds(deliveredAt: string): Date {
   return d;
 }
 
-export function inWarranty(order: Pick<Order, "status" | "deliveredAt">, now = new Date()): boolean {
-  return order.status === "DELIVERED" && !!order.deliveredAt && warrantyEnds(order.deliveredAt) > now;
+/** 보증이 있는 주문인지. 칼 연마는 소모성 작업이라 보증하지 않는다 */
+export function hasWarranty(kind: OrderKind): boolean {
+  return kind !== "knife";
+}
+
+export function inWarranty(order: Pick<Order, "status" | "deliveredAt" | "category">, now = new Date()): boolean {
+  return hasWarranty(order.category) && order.status === "DELIVERED" && !!order.deliveredAt && warrantyEnds(order.deliveredAt) > now;
 }
 
 export function formatWon(n: number): string {

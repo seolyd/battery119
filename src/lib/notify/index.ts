@@ -1,5 +1,5 @@
 import "server-only";
-import { CATEGORY_LABEL, formatWon, warrantyEnds, type Inquiry, type NotifyEvent, type Order } from "@/lib/domain";
+import { CATEGORY_LABEL, formatWon, hasWarranty, kindWords, warrantyEnds, type Inquiry, type NotifyEvent, type Order } from "@/lib/domain";
 import { simpleMessage } from "@/lib/messages";
 import { phoneDigits } from "@/lib/phone";
 import { pushToAdmins, pushToCustomer } from "@/lib/push";
@@ -60,11 +60,13 @@ export function orderVars(o: Order, extra: Record<string, string> = {}, now = ne
     종류: CATEGORY_LABEL[o.category],
     금액: o.price != null ? formatWon(o.price) : "견적 후 안내",
     계좌: o.price != null ? process.env.BANK_ACCOUNT || "앱에서 확인해 주세요" : "견적 후 안내",
-    수거안내: o.price != null ? pickupGuide(now) : "모델을 확인한 뒤 견적을 알려 드릴게요.",
+    수거안내: o.price != null ? pickupGuide(now) : `${kindWords(o.category).check} 확인한 뒤 견적을 알려 드릴게요.`,
     수거일: o.pickupDate ? formatDay(o.pickupDate) : "",
     배송일: o.deliveryDate ? formatDay(o.deliveryDate) : "",
     // 서울 날짜로 보여 준다
-    보증종료: o.deliveredAt ? formatDay(new Date(warrantyEnds(o.deliveredAt).getTime() + 9 * 3600_000).toISOString().slice(0, 10)) : "",
+    작업: kindWords(o.category).work,
+    확인대상: kindWords(o.category).check,
+    보증종료: o.deliveredAt && hasWarranty(o.category) ? formatDay(new Date(warrantyEnds(o.deliveredAt).getTime() + 9 * 3600_000).toISOString().slice(0, 10)) : "",
     환불안내: o.paidAt ? (o.refunded ? `결제하신 ${o.price != null ? formatWon(o.price) : "금액"}은 환불해 드렸어요.` : "결제 금액은 확인 후 환불해 드려요.") : "결제 전이라 따로 하실 일은 없어요.",
     링크: shortLink(o),
     ...extra,

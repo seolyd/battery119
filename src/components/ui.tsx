@@ -1,10 +1,10 @@
 import Link from "next/link";
 import {
-  CUSTOMER_STATUS_LABEL,
-  CUSTOMER_STEPS,
   customerStepIndex,
   STATUS_LABEL,
-  type Category,
+  customerStatusLabel,
+  customerSteps,
+  type OrderKind,
   type Order,
   type OrderStatus,
 } from "@/lib/domain";
@@ -23,7 +23,15 @@ export function AppBar({ title, back, sub }: { title: string; back?: string; sub
   );
 }
 
-export function KindIcon({ kind }: { kind: Category }) {
+export function KindIcon({ kind }: { kind: OrderKind }) {
+  if (kind === "knife")
+    return (
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <rect width="56" height="56" rx="14" fill="var(--warn-soft)" />
+        <path d="M14 40L38 14c3 3 4 9 0 13L22 44z" fill="var(--surface)" stroke="var(--warn)" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M22 44l-6 6" stroke="var(--warn)" strokeWidth="5" strokeLinecap="round" />
+      </svg>
+    );
   return kind === "cordless" ? (
     <svg viewBox="0 0 56 56" aria-hidden="true">
       <rect width="56" height="56" rx="14" fill="var(--accent-soft)" />
@@ -50,8 +58,10 @@ const TONE: Partial<Record<OrderStatus, string>> = {
   AS_REQUESTED: "warn",
 };
 
-export function StatusBadge({ status, admin = false }: { status: OrderStatus; admin?: boolean }) {
-  const label = admin ? STATUS_LABEL[status] : CUSTOMER_STATUS_LABEL[status];
+const ADMIN_KNIFE_LABEL: Partial<Record<OrderStatus, string>> = { REQUESTED: "견적 확인 중", REPAIRING: "연마 중", QC: "마무리 점검", NOT_REPAIRABLE: "연마 불가" };
+
+export function StatusBadge({ status, admin = false, kind = "cordless" }: { status: OrderStatus; admin?: boolean; kind?: OrderKind }) {
+  const label = admin ? (kind === "knife" ? ADMIN_KNIFE_LABEL[status] : undefined) ?? STATUS_LABEL[status] : customerStatusLabel(status, kind);
   return <span className={`badge ${TONE[status] ?? ""}`}>{label}</span>;
 }
 
@@ -60,14 +70,23 @@ export function CustomerTimeline({ order }: { order: Order }) {
   const waiting = order.status === "REQUESTED" || order.status === "PAYMENT_PENDING";
   return (
     <div className="tl">
-      {CUSTOMER_STEPS.map((s, i) => {
+      {customerSteps(order.category).map((s, i) => {
         let state: "done" | "now" | "todo";
         if (waiting) state = i === 0 ? "done" : i === 1 ? "now" : "todo";
         else if (order.status === "CANCELED") state = i === 0 ? "done" : "todo";
         else if (i < cur || (i === cur && (order.status === "DELIVERED" || order.status === "AS_REQUESTED"))) state = "done";
         else state = i === cur ? "now" : "todo";
+        const knife = order.category === "knife";
         const label =
-          i === 1 && order.status === "REQUESTED" ? "모델 확인 후 견적 안내" : i === 1 && waiting ? "입금 대기" : i === 3 && order.status === "NOT_REPAIRABLE" ? "교체 불가 판정" : s.label;
+          i === 1 && order.status === "REQUESTED"
+            ? `${knife ? "칼 확인" : "모델 확인"} 후 견적 안내`
+            : i === 1 && waiting
+              ? "입금 대기"
+              : i === 3 && order.status === "NOT_REPAIRABLE"
+                ? knife
+                  ? "연마 불가 판정"
+                  : "교체 불가 판정"
+                : s.label;
         return (
           <div key={s.label} className={state}>
             <i />

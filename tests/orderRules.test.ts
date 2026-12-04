@@ -106,6 +106,8 @@ const order = (over: Partial<Order> = {}): Order => ({
   ho: "1203",
   phone: "010-1234-5678",
   packagingAgreedAt: "2026-11-23T00:00:00Z",
+  items: [],
+  deliveryFee: 0,
   depositorName: null,
   paidAt: null,
   pickupDate: null,
