@@ -2,10 +2,11 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Customer } from "@/lib/domain";
+import { phoneDigits } from "@/lib/phone";
 import { decodeSession, encodeSession, SESSION_COOKIE, type SessionPayload } from "@/lib/session";
 import { getStore, isDemoMode } from "@/lib/store";
 
-// 로그인: 고객은 동·호수 + 4자리 비밀번호, 운영자는 관리자 비밀번호(ADMIN_PASSWORD)
+// 로그인: 고객은 동·호수 + 4자리 비밀번호, 운영자는 휴대폰 번호(ADMIN_PHONE) + 비밀번호(ADMIN_PIN)
 
 export interface Session {
   userId: string;
@@ -52,11 +53,14 @@ export async function requireAdmin(): Promise<void> {
   if (!(await isAdmin())) redirect("/admin-login");
 }
 
-/** 운영자 비밀번호. 데모 모드에서는 정하지 않았으면 "admin-demo" */
-export function adminPassword(): string | null {
-  const p = process.env.ADMIN_PASSWORD;
-  if (p && p.length >= 10) return p;
-  return isDemoMode() ? "admin-demo" : null;
+/** 운영자 로그인 정보: 휴대폰 번호(ADMIN_PHONE) + 비밀번호(ADMIN_PIN).
+ * 번호와 비밀번호는 저장소에 남지 않도록 배포 환경 변수에만 둔다.
+ * 데모 모드에서 정하지 않았으면 010-0000-0000 / 0000 */
+export function adminCredentials(): { phone: string; pin: string } | null {
+  const phone = phoneDigits(process.env.ADMIN_PHONE ?? "");
+  const pin = (process.env.ADMIN_PIN ?? "").trim();
+  if (phone.length >= 9 && pin.length >= 4) return { phone, pin };
+  return isDemoMode() ? { phone: "01000000000", pin: "0000" } : null;
 }
 
 export async function clientIp(): Promise<string> {

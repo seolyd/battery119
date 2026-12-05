@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 // 상태 확인용. GitHub Actions(keepalive.yml)가 하루에 한 번 호출해서 Supabase 무료 프로젝트가 잠들지 않게 한다.
 // 화면에 오류가 날 때 원인을 찾기 쉽도록, 빠진 설정의 "이름"과 DB 점검 결과를 알려 준다. 설정 값은 절대 내보내지 않는다.
-const REQUIRED = ["SUPABASE_SERVICE_ROLE_KEY", "SESSION_SECRET", "DOOR_CODE_KEY", "ADMIN_PASSWORD"] as const;
+const REQUIRED = ["SUPABASE_SERVICE_ROLE_KEY", "SESSION_SECRET", "DOOR_CODE_KEY", "ADMIN_PHONE", "ADMIN_PIN"] as const;
 
 export async function GET() {
   if (isDemoMode()) {
