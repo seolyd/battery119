@@ -8,8 +8,12 @@ export function AdminLoginForm() {
   return (
     <form action={action} className="stack">
       <label className="field">
-        관리자 비밀번호
-        <input name="password" type="password" autoComplete="current-password" required autoFocus />
+        관리자 휴대폰 번호
+        <input name="phone" type="tel" inputMode="tel" autoComplete="username" placeholder="010-0000-0000" maxLength={16} required autoFocus />
+      </label>
+      <label className="field">
+        비밀번호
+        <input name="pin" type="password" inputMode="numeric" autoComplete="current-password" maxLength={20} required />
       </label>
       {state.error && (
         <div className="alert err" role="alert">

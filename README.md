@@ -77,7 +77,7 @@ npm run seed:sql                  # supabase/seed.sql, migrations/0004_model_var
 - 비밀번호를 잊은 고객은 카카오톡 채널 등으로 본인을 확인한 뒤, 관리자 주문 상세의 **로그인 비밀번호 새로 정하기**로 바꿔 줍니다.
 - 이미 누가 가입한 동·호수로는 다시 가입할 수 없습니다. 다른 사람이 먼저 가입했다는 문의가 오면 운영자가 비밀번호를 새로 정해 실제 입주민에게 알려 주세요.
 
-운영자는 `/admin-login`에서 `ADMIN_PASSWORD`로 로그인합니다 (12시간 유지).
+운영자는 `/admin-login`에서 휴대폰 번호(`ADMIN_PHONE`)와 비밀번호(`ADMIN_PIN`)로 로그인합니다 (30일 유지). 운영자 앱 설치 안내는 `/admin-app`.
 
 ## 실제 운영 설정 (Supabase 무료 + Netlify 무료)
 
@@ -117,7 +117,7 @@ npm run seed:sql                  # supabase/seed.sql, migrations/0004_model_var
    | `SUPABASE_SERVICE_ROLE_KEY` | 3번의 service_role 키 |
    | `SESSION_SECRET` | 아무 긴 문자열 (아래 명령으로 생성 가능) |
    | `DOOR_CODE_KEY` | 아래 명령으로 생성. **한 번 정하면 바꾸지 마세요** (바꾸면 저장된 공동현관 번호를 못 읽어요) |
-   | `ADMIN_PASSWORD` | 관리자 비밀번호 (10자 이상) |
+   | `ADMIN_PIN` | 관리자 로그인 비밀번호 (번호는 `ADMIN_PHONE`) |
    | `BANK_ACCOUNT` | 예: `카카오뱅크 3333-00-0000000 (예금주: 홍길동)` |
    | `APP_URL` | 앱 주소. 예: `https://battery119.netlify.app` (문자 속 링크가 이 주소로 만들어져요) |
    | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | 웹 푸시 키. 배포 후 관리자 **설정** 화면에서 만들어 넣고 다시 배포 |
