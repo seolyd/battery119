@@ -24,3 +24,25 @@ export function manifestResponse(startUrl: string, id: string): Response {
     headers: { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }
+
+/** 운영자 전용 앱. 고객 앱과 따로 설치되도록 id와 이름, 아이콘을 다르게 한다 */
+export function adminManifestJson() {
+  return {
+    id: "/admin",
+    name: "우리단지 생활케어 관리자",
+    short_name: "생활케어 관리",
+    description: "우리단지 생활케어 운영자 전용 앱",
+    start_url: "/admin",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#18212a",
+    theme_color: "#18212a",
+    lang: "ko",
+    icons: [
+      { src: "/admin-icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/admin-icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/admin-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
+}

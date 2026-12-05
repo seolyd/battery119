@@ -28,6 +28,10 @@ export default function AdminSetup() {
   return (
     <>
       <h1 className="h2">설정 점검</h1>
+      <a className="card accent" href="/admin-app" style={{ textDecoration: "none" }}>
+        <b>관리자 앱 설치 링크</b>
+        <span className="small muted">이 화면의 주소 대신 &lsquo;/admin-app&rsquo; 링크를 운영자 휴대폰으로 보내면 설치 방법이 나와요.</span>
+      </a>
       <p className="small muted">설정을 바꾼 뒤에는 Netlify에서 다시 배포(Deploys → Trigger deploy)해야 반영돼요.</p>
       {isDemoMode() && <div className="alert">데모 모드예요. 실제 운영에서는 Supabase 설정도 필요해요.</div>}
       <div className="stack" style={{ maxWidth: 760 }}>

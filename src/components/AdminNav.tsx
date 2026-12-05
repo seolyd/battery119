@@ -3,21 +3,36 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function AdminNav({ openInquiries = 0 }: { openInquiries?: number }) {
+const ICON = {
+  today: "M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",
+  orders: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
+  inquiries: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  models: "M7 3h10v18H7zM10 3V1.5h4V3M10 9h4M10 13h4",
+  setup: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z",
+};
+
+/** 운영자 앱 아래 메뉴. 처리할 일이 있으면 숫자를 붙인다 */
+export function AdminNav({ openInquiries = 0, waiting = 0 }: { openInquiries?: number; waiting?: number }) {
   const LINKS = [
-    { href: "/admin", label: "오늘" },
-    { href: "/admin/orders", label: "주문" },
-    { href: "/admin/inquiries", label: openInquiries ? `문의 ${openInquiries}` : "문의" },
-    { href: "/admin/models", label: "모델·가격" },
-    { href: "/admin/setup", label: "설정" },
+    { href: "/admin", label: "오늘", d: ICON.today, n: 0 },
+    { href: "/admin/orders", label: "주문", d: ICON.orders, n: waiting },
+    { href: "/admin/inquiries", label: "문의", d: ICON.inquiries, n: openInquiries },
+    { href: "/admin/models", label: "모델·가격", d: ICON.models, n: 0 },
+    { href: "/admin/setup", label: "설정", d: ICON.setup, n: 0 },
   ];
   const path = usePathname();
   return (
-    <nav aria-label="관리자 메뉴">
+    <nav className="tabbar admin-tabbar" aria-label="관리자 메뉴">
       {LINKS.map((l) => {
         const on = l.href === "/admin" ? path === "/admin" : path.startsWith(l.href);
         return (
           <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}>
+            <span className="tab-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={l.d} />
+              </svg>
+              {l.n > 0 && <span className="tab-badge">{l.n > 99 ? "99+" : l.n}</span>}
+            </span>
             {l.label}
           </Link>
         );

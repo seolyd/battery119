@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { CATEGORY_LABEL, formatWon, type Category } from "@/lib/domain";
 import { getStore } from "@/lib/store";
@@ -51,90 +52,60 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
         </label>
         <button className="btn sm ghost">찾기</button>
       </form>
-      <section className="panel">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>제조사</th>
-                <th>모델</th>
-                <th className="num">업체 원가</th>
-                <th className="num">판매가</th>
-                <th className="num">차액</th>
-                <th>협력업체</th>
-                <th>판매</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((m) => {
-                const rows = m.options.length ? m.options : [{ label: "", partnerCost: m.partnerCost, price: m.price }];
-                const formId = `f-${m.id}`;
-                return (
-                  <tr key={m.id}>
-                    <td style={{ whiteSpace: "nowrap" }}>{m.brand}</td>
-                    <td style={{ minWidth: 240 }}>
-                      {m.name}
-                      {m.variants.length > 0 && <div className="small muted">{m.variants.join(", ")}</div>}
-                      {m.sourceUrl && (
-                        <>
-                          {" "}
-                          <a href={m.sourceUrl} target="_blank" rel="noopener noreferrer" className="small muted">
-                            출처
-                          </a>
-                        </>
-                      )}
-                      <form id={formId} action={updateModel.bind(null, m.id)} />
-                    </td>
-                    <td className="num">
-                      {rows.map((o, i) => (
-                        <div key={i}>
-                          {o.label && <span className="small muted">{o.label} </span>}
-                          <input form={formId} className="price-input" name={`cost${i}`} defaultValue={o.partnerCost} inputMode="numeric" aria-label="업체 원가" />
-                        </div>
-                      ))}
-                    </td>
-                    <td className="num">
-                      {rows.map((o, i) => (
-                        <div key={i}>
-                          <input form={formId} className="price-input" name={`price${i}`} defaultValue={o.price} inputMode="numeric" aria-label="판매가" />
-                        </div>
-                      ))}
-                    </td>
-                    <td className="num small">
-                      {rows.map((o, i) => (
-                        <div key={i} style={{ padding: "6px 0" }}>
-                          {formatWon(o.price - o.partnerCost)}
-                        </div>
-                      ))}
-                    </td>
-                    <td>
-                      <select form={formId} name="partnerId" defaultValue={m.partnerId ?? ""} aria-label="협력업체">
-                        <option value="">미정</option>
-                        {partners.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.region === "미정" ? p.name : p.region}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <label className="check">
-                        <input form={formId} type="checkbox" name="active" defaultChecked={m.active} /> 판매
-                      </label>
-                    </td>
-                    <td>
-                      <button form={formId} className="btn sm ghost">
-                        저장
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div className="olist">
+        {list.map((m) => {
+          const rows = m.options.length ? m.options : [{ label: "", partnerCost: m.partnerCost, price: m.price }];
+          return (
+            <form key={m.id} action={updateModel.bind(null, m.id)} className="ocard mcard">
+              <div className="top">
+                <span className="small muted">{m.brand}</span>
+                <b style={{ whiteSpace: "normal" }}>{m.name}</b>
+                <label className="check">
+                  <input type="checkbox" name="active" defaultChecked={m.active} /> 판매
+                </label>
+              </div>
+              {(m.variants.length > 0 || m.sourceUrl) && (
+                <span className="small muted">
+                  {m.variants.join(", ")}
+                  {m.sourceUrl && (
+                    <>
+                      {" "}
+                      <a href={m.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        출처
+                      </a>
+                    </>
+                  )}
+                </span>
+              )}
+              <div className="mprice">
+                <span className="small muted">용량</span>
+                <span className="small muted">업체 원가</span>
+                <span className="small muted">판매가</span>
+                <span className="small muted">차액</span>
+                {rows.map((o, i) => (
+                  <Fragment key={i}>
+                    <span className="small">{o.label || "-"}</span>
+                    <input className="price-input" name={`cost${i}`} defaultValue={o.partnerCost} inputMode="numeric" aria-label="업체 원가" />
+                    <input className="price-input" name={`price${i}`} defaultValue={o.price} inputMode="numeric" aria-label="판매가" />
+                    <span className="small mono">{formatWon(o.price - o.partnerCost)}</span>
+                  </Fragment>
+                ))}
+              </div>
+              <div className="row" style={{ gap: 8 }}>
+                <select name="partnerId" defaultValue={m.partnerId ?? ""} aria-label="협력업체" style={{ flex: 1 }}>
+                  <option value="">협력업체 미정</option>
+                  {partners.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.region === "미정" ? p.name : p.region}
+                    </option>
+                  ))}
+                </select>
+                <button className="btn sm">저장</button>
+              </div>
+            </form>
+          );
+        })}
+      </div>
     </>
   );
 }

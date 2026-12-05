@@ -29,57 +29,35 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
           </Link>
         ))}
       </nav>
-      <section className="panel">
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>주문번호</th>
-                <th>상태</th>
-                <th>동·호</th>
-                <th>제품</th>
-                <th className="num">결제</th>
-                <th>수거·배송</th>
-                <th>신청일</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => (
-                <tr key={o.id}>
-                  <td className="mono">
-                    <Link href={`/admin/orders/${o.id}`}>{o.orderNo}</Link>
-                  </td>
-                  <td>
-                    <StatusBadge status={o.status} kind={o.category} admin />
-                  </td>
-                  <td className="mono">
-                    {o.dong}-{o.ho}
-                  </td>
-                  <td>
-                    <Link href={`/admin/orders/${o.id}`}>
-                      {o.brand} {o.modelName.length > 40 ? o.modelName.slice(0, 40) + "…" : o.modelName}
-                    </Link>
-                    {o.optionLabel && <span className="small muted"> · {o.optionLabel}</span>}
-                  </td>
-                  <td className="num">{o.price != null ? formatWon(o.price) : "견적 전"}</td>
-                  <td className="small">
-                    {o.pickupDate && `수거 ${formatDay(o.pickupDate)}`}
-                    {o.deliveryDate && ` · 배송 ${formatDay(o.deliveryDate)}`}
-                  </td>
-                  <td className="small">{formatDay(toSeoulDate(o.createdAt))}</td>
-                </tr>
-              ))}
-              {!orders.length && (
-                <tr>
-                  <td colSpan={7} className="muted" style={{ textAlign: "center", padding: 24 }}>
-                    해당하는 주문이 없어요.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div className="olist">
+        {orders.map((o) => (
+          <Link key={o.id} href={`/admin/orders/${o.id}`} className="ocard">
+            <div className="top">
+              <span className="dong">{o.dong}</span>
+              <b>
+                {o.category === "knife" ? "칼갈이" : o.brand} {o.modelName}
+              </b>
+              <StatusBadge status={o.status} kind={o.category} admin />
+            </div>
+            <div className="meta">
+              <span>
+                {o.ho}호 · <span className="mono">{o.orderNo}</span>
+              </span>
+              <b className="mono" style={{ color: "var(--fg)" }}>
+                {o.price != null ? formatWon(o.price) : "견적 전"}
+              </b>
+            </div>
+            <div className="meta">
+              <span>
+                {o.pickupDate && `수거 ${formatDay(o.pickupDate)}`}
+                {o.deliveryDate && ` · 배송 ${formatDay(o.deliveryDate)}`}
+              </span>
+              <span>신청 {formatDay(toSeoulDate(o.createdAt))}</span>
+            </div>
+          </Link>
+        ))}
+        {!orders.length && <div className="card flat muted" style={{ textAlign: "center" }}>해당하는 주문이 없어요.</div>}
+      </div>
     </>
   );
 }

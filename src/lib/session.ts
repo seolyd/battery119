@@ -5,7 +5,8 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "b119_session";
 export const CUSTOMER_DAYS = 180;
-export const ADMIN_HOURS = 12;
+/** 운영자 앱에서 자주 다시 로그인하지 않도록 30일 */
+export const ADMIN_HOURS = 24 * 30;
 
 export type SessionPayload = { role: "customer"; uid: string; exp: number } | { role: "admin"; exp: number };
 
