@@ -1,27 +1,38 @@
 import Link from "next/link";
 import { AdminNav } from "@/components/AdminNav";
 import { requireAdmin } from "@/lib/auth";
+import { adminMetadata, adminViewport } from "@/lib/adminMeta";
 import { getStore } from "@/lib/store";
 import { adminLogout } from "../admin-login/actions";
 
 export const dynamic = "force-dynamic";
+export const metadata = adminMetadata;
+export const viewport = adminViewport;
 
+// 운영자 화면은 휴대폰 전용: 위에는 짧은 머리글, 아래에는 엄지로 누르는 메뉴
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  const openInquiries = (await getStore().listInquiries({ status: "open" })).length;
+  const [openInquiries, orders] = await Promise.all([
+    getStore().listInquiries({ status: "open" }),
+    getStore().listOrders({ statuses: ["PAYMENT_PENDING", "REQUESTED"] }),
+  ]);
   return (
     <div className="admin">
       <header className="admin-top">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/admin-logo.svg" alt="" width={28} height={28} style={{ borderRadius: 7 }} />
         <span className="brand">생활케어 관리</span>
-        <AdminNav openInquiries={openInquiries} />
-        <Link href="/" className="small muted">
+        <Link href="/" className="admin-top-link">
           고객 화면
         </Link>
         <form action={adminLogout}>
-          <button className="btn sm ghost">로그아웃</button>
+          <button className="admin-top-link" style={{ border: 0, background: "none", cursor: "pointer" }}>
+            로그아웃
+          </button>
         </form>
       </header>
       <main className="admin-main">{children}</main>
+      <AdminNav openInquiries={openInquiries.length} waiting={orders.length} />
     </div>
   );
 }

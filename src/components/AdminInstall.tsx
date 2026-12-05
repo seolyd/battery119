@@ -1,0 +1,160 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+// 운영자 앱 설치 안내. 휴대폰 종류마다 해야 할 일 한 가지만 보여 준다.
+type Env = "loading" | "installed" | "android" | "ios-safari" | "ios-other" | "inapp" | "desktop";
+
+interface InstallPrompt extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+function detect(): Env {
+  const ua = navigator.userAgent;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  if (standalone) return "installed";
+  if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) return "inapp";
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) return /CriOS|FxiOS|EdgiOS|Whale/i.test(ua) ? "ios-other" : "ios-safari";
+  if (/Android/i.test(ua)) return "android";
+  return "desktop";
+}
+
+export function AdminInstall({ url }: { url: string }) {
+  const [env, setEnv] = useState<Env>("loading");
+  const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
+  const [done, setDone] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setEnv(detect());
+    navigator.serviceWorker?.register("/sw.js", { scope: "/" }).catch(() => {});
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setPrompt(e as InstallPrompt);
+    };
+    const onInstalled = () => setDone(true);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {}
+  };
+
+  if (env === "loading") return null;
+
+  if (env === "installed")
+    return (
+      <div className="stack">
+        <div className="card accent">
+          <b>관리자 앱으로 열려 있어요</b>
+        </div>
+        <a className="btn" href="/admin">
+          관리자 화면 열기
+        </a>
+      </div>
+    );
+
+  if (done)
+    return (
+      <div className="card accent">
+        <b>설치했어요</b>
+        <span className="small muted">홈 화면의 &lsquo;생활케어 관리&rsquo; 아이콘을 눌러 열어 주세요.</span>
+      </div>
+    );
+
+  if (env === "android")
+    return (
+      <div className="stack">
+        {prompt ? (
+          <button
+            type="button"
+            className="btn"
+            onClick={async () => {
+              await prompt.prompt();
+              const r = await prompt.userChoice;
+              if (r.outcome === "accepted") setDone(true);
+              setPrompt(null);
+            }}
+          >
+            관리자 앱 설치하기
+          </button>
+        ) : (
+          <ol className="steps-guide">
+            <li>
+              <span>
+                Chrome 오른쪽 위 <b>⋮</b> 메뉴를 눌러요
+              </span>
+            </li>
+            <li>
+              <span>
+                <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요
+              </span>
+            </li>
+            <li>
+              <span>
+                <b>설치</b>를 누르면 홈 화면에 &lsquo;생활케어 관리&rsquo;가 생겨요
+              </span>
+            </li>
+          </ol>
+        )}
+      </div>
+    );
+
+  if (env === "ios-safari")
+    return (
+      <ol className="steps-guide">
+        <li>
+          <span>
+            화면 아래(또는 위) <b>공유 버튼</b> <ShareIcon />을 눌러요
+          </span>
+        </li>
+        <li>
+          <span>
+            아래로 내려서 <b>홈 화면에 추가</b>를 눌러요
+          </span>
+        </li>
+        <li>
+          <span>
+            오른쪽 위 <b>추가</b>를 누르면 홈 화면에 &lsquo;생활케어 관리&rsquo;가 생겨요
+          </span>
+        </li>
+      </ol>
+    );
+
+  return (
+    <div className="stack">
+      <div className="alert">
+        <b>{env === "desktop" ? "관리자 앱은 휴대폰 전용이에요." : env === "inapp" ? "카카오톡 같은 앱 안에서는 설치할 수 없어요." : "아이폰은 Safari에서만 설치할 수 있어요."}</b>{" "}
+        {env === "desktop"
+          ? "휴대폰에서 아래 주소를 열어 주세요."
+          : `아래 주소를 복사해서 ${/iPhone|iPad/.test(navigator.userAgent) ? "Safari" : "Chrome"}에 붙여 넣어 주세요.`}
+      </div>
+      <div className="card flat">
+        <span className="mono small" style={{ overflowWrap: "anywhere" }}>
+          {url}
+        </span>
+      </div>
+      <button type="button" className="btn ghost" onClick={copy}>
+        {copied ? "복사했어요" : "주소 복사하기"}
+      </button>
+    </div>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label="공유" style={{ verticalAlign: "-4px", margin: "0 2px" }}>
+      <path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" />
+    </svg>
+  );
+}
