@@ -6,7 +6,7 @@ import { getSession } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
 import { ABOUT, BRAND, DISCLAIMER, HERO, SERVICES_INTRO } from "@/lib/marketing";
-import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
+import { KNIFE_DELIVERY_FEE, KNIFE_ITEMS, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
 
@@ -63,6 +63,8 @@ function HeroArt() {
     </div>
   );
 }
+
+const knifePrice = (code: string) => KNIFE_ITEMS.find((i) => i.code === code)?.price ?? 0;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -208,7 +210,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                   { icon: ICON.scissors, name: "가위" },
                   { icon: ICON.spark, name: "과도·소형칼" },
                 ],
-                checks: [`한 개를 맡겨도 연마 ${formatWon(KNIFE_MIN_SUBTOTAL)}이에요`, "소형칼은 6개까지 같은 가격이에요", "다 되면 문 앞에 가져다 드려요"],
+                checks: [`소형칼 ${formatWon(knifePrice("small"))}, 가위 ${formatWon(knifePrice("scissors"))}부터 시작해요`, `최소 구매 비용은 ${formatWon(KNIFE_MIN_SUBTOTAL)}부터예요`, "다 되면 문 앞에 가져다 드려요"],
                 priceHref: "/prices?kind=knife",
                 orderHref: "/order?kind=knife",
               },
@@ -230,7 +232,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             </li>
             <li>
               <b>문 앞에 두기</b>
-              <span>수거일 저녁 {VISIT_WINDOW}에 문 앞에 두시면 저희가 가져가요.</span>
+              <span>수거일 문 앞에 두시면 저녁 {VISIT_WINDOW}에 저희가 가져가요.</span>
             </li>
             <li>
               <b>전문 업체에서 작업</b>
