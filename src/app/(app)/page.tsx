@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { BrandLockup } from "@/components/BrandMark";
-import { ServiceIcon, StatusBadge } from "@/components/ui";
+import { ServiceTabs } from "@/components/ServiceTabs";
+import { StatusBadge } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
-import { BRAND, DISCLAIMER, HERO, PARKRIO_OFFICIAL_LOGO, SERVICES_INTRO, TAGLINE } from "@/lib/marketing";
+import { BRAND, DISCLAIMER, HERO, SERVICES_INTRO } from "@/lib/marketing";
 import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
@@ -12,9 +13,17 @@ import { getStore } from "@/lib/store";
 export const dynamic = "force-dynamic";
 
 const ICON = {
-  door: "M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M3 21h18M14 12h.01",
+  // 서비스 아이콘 (선으로 그린다)
+  stick: "M15 3l-5 13M8 16h5l1 5H7zM15 3h3",
+  robot: "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM8 10h8M12 14h.01",
+  shield: "M12 3l7 3v5c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V6zM9 12l2 2 4-4",
+  knife: "M4 20L17 6c2 2 2.5 5 0 7.5L8 21zM8 21l-2 2",
+  scissors: "M6 6a3 3 0 1 0 0 .01M6 18a3 3 0 1 0 0 .01M8.5 7.5L20 18M8.5 16.5L20 6",
+  spark: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
+  // 믿고 맡기는 이유
+  battery: "M7 7h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM10 4h4M12 10l-2 3h4l-2 3",
+  tool: "M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z",
   home: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5",
-  hand: "M7 11V6a2 2 0 0 1 4 0v5M11 10V5a2 2 0 0 1 4 0v6M15 11V8a2 2 0 0 1 4 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 14a1.8 1.8 0 0 1 3-2L7 13",
   won: "M4 7l3 10 3-8 2 0 2 8 3-10M3 11h18M3 14h18",
 };
 
@@ -26,10 +35,33 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-/** "*강조*" 부분을 em으로 감싼다 */
-function Emph({ text }: { text: string }) {
-  const parts = text.split("*");
-  return <>{parts.map((p, i) => (i % 2 ? <em key={i}>{p}</em> : p))}</>;
+/** 첫 화면 그림: 문 앞에 놓인 상자와 배터리 */
+function HeroArt() {
+  return (
+    <div className="hero3-art" aria-hidden="true">
+      <svg viewBox="0 0 320 210">
+        <ellipse cx="160" cy="198" rx="140" ry="9" fill="var(--art-shadow)" />
+        <rect x="118" y="14" width="104" height="184" rx="10" fill="var(--art-door)" />
+        <rect x="130" y="28" width="80" height="70" rx="6" fill="var(--art-door-2)" />
+        <rect x="130" y="108" width="80" height="78" rx="6" fill="var(--art-door-2)" />
+        <circle cx="200" cy="104" r="5" fill="var(--accent)" />
+        <rect x="62" y="132" width="80" height="64" rx="6" fill="#f4b46f" />
+        <rect x="62" y="132" width="80" height="16" rx="6" fill="#e99a4c" />
+        <rect x="95" y="132" width="14" height="64" fill="#fbe3c2" />
+        <rect x="236" y="150" width="40" height="46" rx="8" fill="#3fae5f" />
+        <rect x="248" y="143" width="16" height="9" rx="3" fill="#2c8f48" />
+        <path d="M259 158l-8 12h6l-3 11 10-14h-6z" fill="#fff" />
+      </svg>
+      <span className="art-pill p1">
+        <i style={{ background: "#3fae5f" }} />
+        문 앞 수거
+      </span>
+      <span className="art-pill p2">
+        <i style={{ background: "var(--accent)" }} />
+        문 앞 배송
+      </span>
+    </div>
+  );
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -46,27 +78,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const batteryFrom = catalog.length ? Math.min(...catalog.map(minPrice)) : 0;
   const nextPickup = pickupDateFor(new Date(), closed);
 
-  const benefits = [
-    {
-      icon: ICON.door,
-      title: "문 앞 수거 · 문 앞 배송",
-      body: "들고 나갈 필요 없어요. 문 앞에 두시면 저녁에 가져가고, 다 되면 다시 문 앞에 가져다 드려요. 공동현관은 저희가 열고 들어가요.",
-    },
-    {
-      icon: ICON.home,
-      title: "우리 단지 안에서만 운영해요",
-      body: `단지 안만 오가니까 빨라요. 18시 전에 입금하시면 그날 저녁에 가지러 가요. 수거는 월~목, 배송은 월~토 ${VISIT_WINDOW}.`,
-    },
-    {
-      icon: ICON.hand,
-      title: "품목마다 전문 업체에 맡겨요",
-      body: "배터리는 국내산 배터리로 리필하고 6개월 보증해 드려요. 칼은 연마 가공 전문 업체에 맡겨 드려요.",
-    },
-    {
-      icon: ICON.won,
-      title: "가격을 미리 알려 드려요",
-      body: "신청할 때 금액이 바로 나오고, 계좌이체로 결제해요. 작업이 어려우면 먼저 연락드리고, 동의 없이 추가 비용을 받지 않아요.",
-    },
+  const trust = [
+    { icon: ICON.battery, color: "#3fae5f", title: "국내산 배터리로 리필하고 6개월 보증해요", body: "같은 증상이 다시 생기면 무상으로 점검해요." },
+    { icon: ICON.tool, color: "var(--accent)", title: "칼은 연마 가공 전문 업체에 맡겨요", body: "" },
+    { icon: ICON.home, color: "#4a8df6", title: "우리 단지 안에서만 운영해요", body: "공동현관은 저희가 열고 들어가요." },
+    { icon: ICON.won, color: "#e0a321", title: "금액은 신청할 때 미리 알려 드려요", body: "동의 없이 추가 비용을 받지 않아요." },
   ];
 
   return (
@@ -118,94 +134,129 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           </section>
         )}
 
-        <section className="hero2">
-          {PARKRIO_OFFICIAL_LOGO ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={PARKRIO_OFFICIAL_LOGO} alt="" className="parkrio-official" />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src="/brand-logo.svg" alt={BRAND.name} className="hero2-logo" width={104} height={104} />
-          )}
-          <span className="hero2-eyebrow">{HERO.eyebrow}</span>
-          <h1 className="hero2-title">
+        <section className="hero3">
+          <span className="hero3-eyebrow">{HERO.eyebrow}</span>
+          <h1 className="hero3-title">
             {HERO.title[0]}
             <br />
-            <Emph text={HERO.title[1]} />
+            {HERO.title[1]}
           </h1>
-          <p className="hero2-body">
+          <p className="hero3-sub">{HERO.sub}</p>
+          <HeroArt />
+          <div className="quick2">
+            <Link href="/prices" className="quick">
+              <b>
+                가격표 <span aria-hidden="true">›</span>
+              </b>
+              <span>배터리 {formatWon(batteryFrom)}~</span>
+            </Link>
+            <Link href="/prices?kind=knife" className="quick">
+              <b>
+                칼갈이 <span aria-hidden="true">›</span>
+              </b>
+              <span>연마 {formatWon(KNIFE_MIN_SUBTOTAL)}~</span>
+            </Link>
+          </div>
+        </section>
+
+        <section className="block center">
+          <h2 className="block-title">{BRAND.name}란?</h2>
+          <p className="center-lead">
             {HERO.body.map((l) => (
               <span key={l} style={{ display: "block" }}>
                 {l}
               </span>
             ))}
           </p>
-          <p className="tagline">{TAGLINE}</p>
-          <div className="hero2-cta">
-            <Link href="#services" className="btn">
-              서비스 신청하기
-            </Link>
-            <Link href="/prices" className="btn ghost">
-              가격 보기
-            </Link>
-          </div>
-          <p className="hero2-note">
+          <p className="hero3-note">
             다음 수거 {formatDay(nextPickup)} {VISIT_WINDOW} · 18시 전 입금 시 당일 수거
           </p>
         </section>
 
-        <section className="section" id="services">
-          <span className="section-eyebrow">서비스 메뉴</span>
-          <h2 className="section-title">{SERVICES_INTRO.title}</h2>
-          <p className="section-lead">{SERVICES_INTRO.lead}</p>
-          <div className="svcs">
-            <Link className="svc" href="/order?service=battery">
-              <ServiceIcon kind="battery" />
-              <span>
-                <b className="svc-name">청소기 배터리</b>
-                <span className="svc-desc">무선청소기·로봇청소기 배터리 리필 · 6개월 보증</span>
-                <span className="svc-price">{formatWon(batteryFrom)}부터 · 수거·배송 포함</span>
-              </span>
-              <span className="svc-go" aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link className="svc" href="/order?kind=knife">
-              <ServiceIcon kind="knife" />
-              <span>
-                <b className="svc-name">칼갈이</b>
-                <span className="svc-desc">식칼·과도·가위를 한 번에 · 수거·배송 {formatWon(KNIFE_DELIVERY_FEE)} 별도</span>
-                <span className="svc-price">연마 {formatWon(KNIFE_MIN_SUBTOTAL)}부터</span>
-              </span>
-              <span className="svc-go" aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link className="svc soon" href="/help?topic=items">
-              <span className="soon-icon" aria-hidden="true">
-                +
-              </span>
-              <span>
-                <b className="svc-name">{SERVICES_INTRO.soonTitle}</b>
-                <span className="svc-desc">{SERVICES_INTRO.soonBody}</span>
-              </span>
-            </Link>
-          </div>
+        <section className="block center" id="services">
+          <h2 className="block-title">맡길 수 있는 것</h2>
+          <ServiceTabs
+            tabs={[
+              {
+                key: "battery",
+                label: "청소기 배터리",
+                lead: `무선·로봇청소기 배터리를 리필해 드려요.\n${formatWon(batteryFrom)}부터, 수거·배송비 포함이에요.`,
+                items: [
+                  { icon: ICON.stick, name: "무선청소기" },
+                  { icon: ICON.robot, name: "로봇청소기" },
+                  { icon: ICON.shield, name: "6개월 보증" },
+                ],
+                checks: ["국내산 배터리로 리필해요", "교체 후 6개월 동안 보증해요", "작업이 어려우면 먼저 연락드려요"],
+                priceHref: "/prices",
+                orderHref: "/order?service=battery",
+              },
+              {
+                key: "knife",
+                label: "칼갈이",
+                lead: `연마 가공 전문 업체에 맡겨 드려요.\n연마 ${formatWon(KNIFE_MIN_SUBTOTAL)}부터, 수거·배송 ${formatWon(KNIFE_DELIVERY_FEE)} 별도예요.`,
+                items: [
+                  { icon: ICON.knife, name: "식칼" },
+                  { icon: ICON.scissors, name: "가위" },
+                  { icon: ICON.spark, name: "과도·소형칼" },
+                ],
+                checks: [`한 개를 맡겨도 연마 ${formatWon(KNIFE_MIN_SUBTOTAL)}이에요`, "소형칼은 6개까지 같은 가격이에요", "다 되면 문 앞에 가져다 드려요"],
+                priceHref: "/prices?kind=knife",
+                orderHref: "/order?kind=knife",
+              },
+            ]}
+          />
         </section>
 
-        <section className="section">
-          <span className="section-eyebrow">왜 {BRAND.name}인가요</span>
-          <h2 className="section-title">우리 아파트만을 위한 수거·배송 서비스</h2>
-          <div className="benefits">
-            {benefits.map((b) => (
-              <div key={b.title} className="benefit">
-                <span className="benefit-icon">
-                  <Icon d={b.icon} />
+        <section className="block">
+          <span className="tag-pill">이용과정</span>
+          <h2 className="block-title center-text">
+            신청부터 배송까지
+            <br />
+            앱에서 확인해요
+          </h2>
+          <ol className="steps4">
+            <li>
+              <b>신청하고 입금하기</b>
+              <span>맡길 물건을 고르면 금액이 바로 나와요. 입금한 뒤 &lsquo;입금 완료&rsquo;를 눌러 주세요.</span>
+            </li>
+            <li>
+              <b>문 앞에 두기</b>
+              <span>수거일 저녁 {VISIT_WINDOW}에 문 앞에 두시면 저희가 가져가요.</span>
+            </li>
+            <li>
+              <b>전문 업체에서 작업</b>
+              <span>배터리는 리필, 칼은 연마해요. 진행 상황은 앱과 알림으로 알려 드려요.</span>
+            </li>
+            <li>
+              <b>문 앞 배송</b>
+              <span>다 되면 약속한 날 저녁에 문 앞에 가져다 드려요.</span>
+            </li>
+          </ol>
+        </section>
+
+        <section className="block">
+          <h2 className="block-title center-text">
+            믿고 맡길 수 있게
+            <br />
+            이렇게 해요
+          </h2>
+          <div className="trust">
+            {trust.map((t) => (
+              <div key={t.title} className="trust-item">
+                <span className="trust-icon" style={{ color: t.color }}>
+                  <Icon d={t.icon} />
                 </span>
-                <b>{b.title}</b>
-                <p>{b.body}</p>
+                <span className="trust-text">
+                  <b>{t.title}</b>
+                  {t.body && <small>{t.body}</small>}
+                </span>
               </div>
             ))}
           </div>
+          <Link className="soon2" href="/help?topic=items">
+            <b>{SERVICES_INTRO.soonTitle} ›</b>
+            <span>{SERVICES_INTRO.soonBody}</span>
+          </Link>
         </section>
 
         <footer className="landing-foot">
@@ -215,6 +266,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           </Link>
           <p>{DISCLAIMER}</p>
         </footer>
+
+        <div className="sticky-cta">
+          <Link href="/order" className="btn">
+            신청하기
+          </Link>
+        </div>
       </main>
     </>
   );
