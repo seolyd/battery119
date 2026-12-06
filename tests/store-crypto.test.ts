@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import seed from "@/data/models.json";
 import { decryptDoorCode, encryptDoorCode } from "@/lib/crypto";
 import { createMemoryStore } from "@/lib/store/memory";
-import { UnitTakenError } from "@/lib/store/types";
+import { UnitFullError, UnitTakenError } from "@/lib/store/types";
+import { findAccount } from "@/lib/accounts";
 
 describe("공동현관 비밀번호 암호화", () => {
   it("암호화한 값을 다시 풀 수 있고, 평문이 남지 않는다", () => {
@@ -65,12 +66,22 @@ describe("메모리 저장소", () => {
 });
 
 describe("세대 계정", () => {
-  it("같은 동·호수로는 두 번 가입할 수 없다", async () => {
+  it("한 세대에 번호가 다른 가족 3명까지 가입할 수 있다", async () => {
     const s = createMemoryStore();
-    await s.createCustomer({ dong: "215", ho: "1203", pinHash: "x" });
-    await expect(s.createCustomer({ dong: "215", ho: "1203", pinHash: "y" })).rejects.toThrow(UnitTakenError);
-    expect((await s.findCustomerByUnit("215", "1203"))?.pinHash).toBe("x");
-    expect(await s.findCustomerByUnit("215", "1204")).toBeNull();
+    await s.createCustomer({ dong: "215", ho: "1203", pinHash: "x", phone: "010-1111-2222" });
+    // 같은 세대·같은 번호는 안 된다 (하이픈 유무와 상관없이)
+    await expect(s.createCustomer({ dong: "215", ho: "1203", pinHash: "y", phone: "01011112222" })).rejects.toThrow(UnitTakenError);
+    // 같은 세대의 다른 가족은 3명까지
+    await s.createCustomer({ dong: "215", ho: "1203", pinHash: "y", phone: "010-3333-4444" });
+    await s.createCustomer({ dong: "215", ho: "1203", pinHash: "z", phone: "010-5555-6666" });
+    await expect(s.createCustomer({ dong: "215", ho: "1203", pinHash: "w", phone: "010-7777-8888" })).rejects.toThrow(UnitFullError);
+    const unit = await s.listCustomersByUnit("215", "1203");
+    expect(unit.map((c) => c.pinHash)).toEqual(["x", "y", "z"]);
+    expect((await findAccount(s, "215", "1203", "010 3333 4444"))?.pinHash).toBe("y");
+    expect(await findAccount(s, "215", "1203", "010-9999-0000")).toBeNull();
+    expect(await s.listCustomersByUnit("215", "1204")).toEqual([]);
+    // 가족과 같은 번호로 바꿀 수 없다
+    await expect(s.updateCustomer(unit[1].id, { phone: "010-1111-2222" })).rejects.toThrow(UnitTakenError);
   });
   it("접속지별 로그인 실패를 시간 기준으로 센다", async () => {
     const s = createMemoryStore();

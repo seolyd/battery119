@@ -26,6 +26,16 @@ function Unit({ s }: { s: AuthState }) {
   );
 }
 
+function PhoneField({ s, hint, autoComplete }: { s: AuthState; hint: string; autoComplete: string }) {
+  return (
+    <label className="field">
+      휴대폰 번호
+      <input name="phone" type="tel" inputMode="tel" maxLength={16} placeholder="010-1234-5678" defaultValue={s.phone} required autoComplete={autoComplete} />
+      <span className="small">{hint}</span>
+    </label>
+  );
+}
+
 const pinProps = {
   type: "password",
   inputMode: "numeric" as const,
@@ -55,6 +65,7 @@ export function LoginForms({ next, startWithSignup }: { next: string; startWithS
         <form action={loginAction} className="stack">
           <input type="hidden" name="next" value={next} />
           <Unit s={ls} />
+          <PhoneField s={ls} hint="가입할 때 적은 번호예요." autoComplete="tel" />
           <label className="field">
             비밀번호
             <input name="pin" autoComplete="current-password" {...pinProps} />
@@ -70,7 +81,7 @@ export function LoginForms({ next, startWithSignup }: { next: string; startWithS
       ) : (
         <form action={signupAction} className="stack">
           <input type="hidden" name="next" value={next} />
-          <p className="lead">한 세대에 계정 하나예요. 가족이 같은 동·호수와 비밀번호로 함께 쓰시면 돼요.</p>
+          <p className="lead">한 세대에 3명까지 가입할 수 있어요. 가족도 각자 휴대폰 번호로 가입해 주세요.</p>
           <Unit s={ss} />
           <div className="grid2">
             <label className="field">
@@ -86,11 +97,7 @@ export function LoginForms({ next, startWithSignup }: { next: string; startWithS
             이름 (선택)
             <input name="name" maxLength={20} placeholder="부르실 이름" />
           </label>
-          <label className="field">
-            휴대폰 번호
-            <input name="phone" type="tel" inputMode="tel" maxLength={16} placeholder="010-1234-5678" required />
-            <span className="small">진행 상황 알림톡과 비밀번호 재설정에 써요.</span>
-          </label>
+          <PhoneField s={ss} hint="로그인할 때 이 번호를 써요. 진행 상황 알림도 이 번호로 보내 드려요." autoComplete="tel" />
           <label className="agree">
             <input type="checkbox" name="resident" required />
             <span>잠실 파크리오 입주민이에요</span>

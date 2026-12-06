@@ -84,7 +84,7 @@ export function PinResetForm() {
         </label>
       </div>
       <label className="field">
-        연락처
+        가입한 휴대폰 번호
         <input name="phone" type="tel" inputMode="tel" maxLength={16} placeholder="010-1234-5678" required />
       </label>
       <label className="field">

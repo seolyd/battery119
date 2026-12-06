@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AnswerForm, PinResetAction } from "@/components/AdminInquiryForms";
 import { toSeoulDateTime } from "@/components/ui";
+import { findAccountForReset } from "@/lib/accounts";
 import { phoneDigits } from "@/lib/phone";
 import { getStore } from "@/lib/store";
 
@@ -16,7 +17,7 @@ export default async function AdminInquiries({ searchParams }: { searchParams: P
   // 비밀번호 재설정 요청은 지금 계정 상태(번호 일치 여부)를 다시 확인한다
   const resetAccounts = new Map(
     await Promise.all(
-      inquiries.filter((q) => q.kind === "pin_reset").map(async (q) => [q.id, await store.findCustomerByUnit(q.dong, q.ho)] as const),
+      inquiries.filter((q) => q.kind === "pin_reset").map(async (q) => [q.id, await findAccountForReset(store, q.dong, q.ho, q.phone)] as const),
     ),
   );
 
@@ -63,7 +64,7 @@ export default async function AdminInquiries({ searchParams }: { searchParams: P
                       <dt>계정</dt>
                       <dd>
                         {!account
-                          ? "가입한 계정 없음"
+                          ? "이 번호로 가입한 계정 없음"
                           : !account.phone
                             ? "계정에 등록된 번호 없음"
                             : phoneMatch
