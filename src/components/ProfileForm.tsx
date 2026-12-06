@@ -26,8 +26,9 @@ export function ProfileForm({ name, phone, hasDoorCode }: { name: string; phone:
           <input name="name" maxLength={20} defaultValue={name} placeholder="부르실 이름" />
         </label>
         <label className="field">
-          연락처
-          <input name="phone" type="tel" inputMode="tel" maxLength={13} defaultValue={phone} placeholder="010-1234-5678" />
+          휴대폰 번호
+          <input name="phone" type="tel" inputMode="tel" maxLength={16} defaultValue={phone} placeholder="010-1234-5678" required />
+          <span className="small">로그인할 때 이 번호를 써요. 바꾸면 다음 로그인부터 새 번호로 들어와 주세요.</span>
         </label>
         <label className="field">
           공동현관 비밀번호

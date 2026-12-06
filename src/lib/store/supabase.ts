@@ -2,7 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, OrderEvent, Partner, PushSubscriptionRecord } from "@/lib/domain";
 import { newAccessToken } from "@/lib/token";
-import { UnitTakenError, type Store } from "./types";
+import { UnitFullError, UnitTakenError, type Store } from "./types";
 
 // 운영 저장소. 서비스 롤 키로 서버에서만 접근한다 (테이블은 RLS로 외부 접근 차단).
 
@@ -177,17 +177,19 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
       const r = must(await db.from("customers").select("*").eq("id", id).maybeSingle());
       return r ? toCustomer(r) : null;
     },
-    async findCustomerByUnit(dong, ho) {
-      const r = must(await db.from("customers").select("*").eq("dong", dong).eq("ho", ho).maybeSingle());
-      return r ? toCustomer(r) : null;
+    async listCustomersByUnit(dong, ho) {
+      return must(await db.from("customers").select("*").eq("dong", dong).eq("ho", ho).order("created_at")).map(toCustomer);
     },
     async createCustomer(input) {
       const res = await db.from("customers").insert(toRow(input)).select().single();
       if (res.error?.code === "23505") throw new UnitTakenError();
+      if (res.error?.message?.includes("UNIT_FULL")) throw new UnitFullError();
       return toCustomer(must(res));
     },
     async updateCustomer(id, patch) {
-      return toCustomer(must(await db.from("customers").update(toRow(patch)).eq("id", id).select().single()));
+      const res = await db.from("customers").update(toRow(patch)).eq("id", id).select().single();
+      if (res.error?.code === "23505") throw new UnitTakenError();
+      return toCustomer(must(res));
     },
     async listCustomers(ids) {
       if (!ids.length) return [];

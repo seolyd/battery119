@@ -1,5 +1,6 @@
 "use server";
 
+import { findAccountForReset } from "@/lib/accounts";
 import { revalidatePath } from "next/cache";
 import { clientIp, getSession } from "@/lib/auth";
 import { LoginError, normalizeUnit } from "@/lib/loginRules";
@@ -65,7 +66,7 @@ export async function requestPinReset(_: HelpState, form: FormData): Promise<Hel
   const memo = String(form.get("memo") ?? "").trim().slice(0, 300);
 
   await store.recordLoginFailure(ipKey);
-  const account = await store.findCustomerByUnit(dong, ho);
+  const account = await findAccountForReset(store, dong, ho, phone);
   const q = await store.createInquiry({
     kind: "pin_reset",
     customerId: account?.id ?? null,

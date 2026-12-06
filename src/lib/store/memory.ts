@@ -3,7 +3,8 @@ import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, Orde
 import { newAccessToken } from "@/lib/token";
 import seedModels from "@/data/models.json";
 import { seoulToday } from "@/lib/schedule";
-import { UnitTakenError, type Store } from "./types";
+import { phoneDigits as digits } from "@/lib/phone";
+import { MAX_ACCOUNTS_PER_UNIT, UnitFullError, UnitTakenError, type Store } from "./types";
 
 // 데모 모드 저장소. 서버 프로세스 메모리에 있어서 재시작하면 초기화된다.
 
@@ -60,12 +61,16 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
       const c = db.customers.get(id);
       return c ? clone(c) : null;
     },
-    async findCustomerByUnit(dong, ho) {
-      const c = [...db.customers.values()].find((x) => x.dong === dong && x.ho === ho);
-      return c ? clone(c) : null;
+    async listCustomersByUnit(dong, ho) {
+      return [...db.customers.values()]
+        .filter((x) => x.dong === dong && x.ho === ho)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map(clone);
     },
     async createCustomer(input) {
-      if ([...db.customers.values()].some((x) => x.dong === input.dong && x.ho === input.ho)) throw new UnitTakenError();
+      const unit = [...db.customers.values()].filter((x) => x.dong === input.dong && x.ho === input.ho);
+      if (input.phone && unit.some((x) => x.phone && digits(x.phone) === digits(input.phone!))) throw new UnitTakenError();
+      if (unit.length >= MAX_ACCOUNTS_PER_UNIT) throw new UnitFullError();
       const c: Customer = {
         id: randomUUID(),
         name: input.name ?? null,
@@ -85,6 +90,8 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
     async updateCustomer(id, patch) {
       const c = db.customers.get(id);
       if (!c) throw new Error("고객 정보를 찾을 수 없어요.");
+      if (patch.phone && [...db.customers.values()].some((x) => x.id !== id && x.dong === c.dong && x.ho === c.ho && x.phone && digits(x.phone) === digits(patch.phone!)))
+        throw new UnitTakenError();
       Object.assign(c, patch);
       return clone(c);
     },

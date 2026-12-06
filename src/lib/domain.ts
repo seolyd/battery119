@@ -74,7 +74,7 @@ export interface Partner {
   contact: string | null;
 }
 
-/** 한 세대(동·호수)가 한 계정이다 */
+/** 고객 계정. 한 세대(동·호수)에 최대 3명, 같은 세대 안에서는 휴대폰 번호로 구분한다 */
 export interface Customer {
   id: string;
   name: string | null;

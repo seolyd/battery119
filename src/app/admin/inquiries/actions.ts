@@ -1,5 +1,6 @@
 "use server";
 
+import { findAccountForReset } from "@/lib/accounts";
 import { randomInt } from "node:crypto";
 import { requireAdmin } from "@/lib/auth";
 import { isWeakPin } from "@/lib/loginRules";
@@ -44,8 +45,8 @@ export async function resetPinFromInquiry(id: string, _: AdminHelpState, form: F
   const store = getStore();
   const q = await store.getInquiry(id);
   if (!q || q.kind !== "pin_reset") return { error: "비밀번호 재설정 요청이 아니에요." };
-  const account = await store.findCustomerByUnit(q.dong, q.ho);
-  if (!account) return { error: "이 동·호수로 가입한 계정이 없어요. 고객에게 '처음이에요'로 가입하라고 안내해 주세요." };
+  const account = await findAccountForReset(store, q.dong, q.ho, q.phone);
+  if (!account) return { error: "이 동·호수와 번호로 가입한 계정이 없어요. 고객에게 '처음이에요'로 가입하라고 안내해 주세요." };
 
   let to = account.phone;
   if (!to || !isValidPhone(to)) {

@@ -38,9 +38,21 @@ export type CustomerPatch = Partial<Pick<Customer, "name" | "phone" | "doorCodeE
 
 export type NewCustomer = Pick<Customer, "dong" | "ho" | "pinHash"> & Partial<Pick<Customer, "name" | "phone">>;
 
-/** 이미 가입된 세대에 다시 가입하려 할 때 */
+/** 한 세대에 가입할 수 있는 최대 인원 */
+export const MAX_ACCOUNTS_PER_UNIT = 3;
+
+/** 같은 동·호수에 같은 휴대폰 번호로 이미 가입했을 때 */
 export class UnitTakenError extends Error {
   readonly code = "UNIT_TAKEN";
+}
+
+/** 한 세대에 이미 최대 인원이 가입했을 때 */
+export class UnitFullError extends Error {
+  readonly code = "UNIT_FULL";
+}
+
+export function isUnitFull(e: unknown): boolean {
+  return e instanceof UnitFullError || (typeof e === "object" && e !== null && (e as { code?: unknown }).code === "UNIT_FULL");
 }
 
 /** 빌드하면 저장소와 화면 코드가 다른 묶음에 들어가 instanceof가 틀릴 수 있어서 표시값으로 확인한다 */
@@ -56,8 +68,9 @@ export type ModelPatch = Partial<Pick<Model, "partnerCost" | "price" | "options"
  */
 export interface Store {
   getCustomer(id: string): Promise<Customer | null>;
-  findCustomerByUnit(dong: string, ho: string): Promise<Customer | null>;
-  /** 같은 동·호수가 있으면 UnitTakenError */
+  /** 한 세대(동·호수)에 가입한 계정들. 최대 3개 */
+  listCustomersByUnit(dong: string, ho: string): Promise<Customer[]>;
+  /** 같은 동·호수·번호가 있으면 UnitTakenError, 세대 인원이 다 찼으면 UnitFullError */
   createCustomer(input: NewCustomer): Promise<Customer>;
   updateCustomer(id: string, patch: CustomerPatch): Promise<Customer>;
   listCustomers(ids: string[]): Promise<Customer[]>;
