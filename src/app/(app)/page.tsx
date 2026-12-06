@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
-import { BRAND, DISCLAIMER, HERO, SERVICES_INTRO } from "@/lib/marketing";
+import { ABOUT, BRAND, DISCLAIMER, HERO, SERVICES_INTRO } from "@/lib/marketing";
 import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
@@ -162,12 +162,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         <section className="block center">
           <h2 className="block-title">{BRAND.name}란?</h2>
           <p className="center-lead">
-            {HERO.body.map((l) => (
+            {ABOUT.lead.map((l) => (
               <span key={l} style={{ display: "block" }}>
                 {l}
               </span>
             ))}
           </p>
+          <ul className="about2">
+            {ABOUT.items.map((i, n) => (
+              <li key={i.name}>
+                <span className="about2-no">{n + 1}</span>
+                <b>{i.name}</b>
+                <span>{i.body}</span>
+              </li>
+            ))}
+          </ul>
           <p className="hero3-note">
             다음 수거 {formatDay(nextPickup)} {VISIT_WINDOW} · 18시 전 입금 시 당일 수거
           </p>

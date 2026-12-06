@@ -660,3 +660,10 @@ h1, h2, h3, .h2 { letter-spacing: -0.025em; }
   background: linear-gradient(to top, var(--bg) 70%, transparent);
 }
 .sticky-cta .btn { width: 100%; }
+
+/* '우리단지 생활케어란?' 두 가지 서비스 */
+.about2 { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.about2 li { display: grid; grid-template-columns: 30px 1fr; gap: 2px 12px; align-items: center; padding: 16px 18px; border-radius: 18px; background: var(--card); }
+.about2-no { grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+.about2 b { font-size: 17px; font-weight: 800; }
+.about2 span:last-child { font-size: 15px; color: var(--muted); line-height: 1.5; }
