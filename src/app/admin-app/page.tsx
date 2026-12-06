@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { AdminInstall } from "@/components/AdminInstall";
+import { InstallGuide } from "@/components/InstallGuide";
 import { adminMetadata, adminViewport } from "@/lib/adminMeta";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export default async function AdminApp() {
           <h1 className="h2">생활케어 관리자 앱</h1>
           <p className="lead">운영자 전용 앱이에요. 휴대폰 홈 화면에 설치하면 새 신청·입금·문의 알림을 바로 받을 수 있어요.</p>
         </div>
-        <AdminInstall url={url} />
+        <InstallGuide url={url} label="관리자 앱" iconName="생활케어 관리" openHref="/admin" openLabel="관리자 화면 열기" mobileOnly />
         <div className="info">
           설치한 뒤 처음 한 번만 관리자 비밀번호로 로그인하면 30일 동안 로그인이 유지돼요. 앱을 열고 &lsquo;오늘&rsquo; 화면에서 <b>알림 받기</b>를 눌러 주세요.
         </div>

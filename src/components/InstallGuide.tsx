@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// 운영자 앱 설치 안내. 휴대폰 종류마다 해야 할 일 한 가지만 보여 준다.
+// 앱 설치 안내 (고객 앱·관리자 앱 공용). 휴대폰 종류마다 해야 할 일 한 가지만 보여 준다.
 type Env = "loading" | "installed" | "android" | "ios-safari" | "ios-other" | "inapp" | "desktop";
 
 interface InstallPrompt extends Event {
@@ -21,7 +21,19 @@ function detect(): Env {
   return "desktop";
 }
 
-export function AdminInstall({ url }: { url: string }) {
+export interface InstallGuideProps {
+  url: string;
+  /** 앱 종류 이름. 예: "관리자 앱" */
+  label: string;
+  /** 홈 화면 아이콘 이름 */
+  iconName: string;
+  openHref: string;
+  openLabel: string;
+  /** 컴퓨터에서는 쓸 수 없는 앱이면 true */
+  mobileOnly?: boolean;
+}
+
+export function InstallGuide({ url, label, iconName, openHref, openLabel, mobileOnly }: InstallGuideProps) {
   const [env, setEnv] = useState<Env>("loading");
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [done, setDone] = useState(false);
@@ -56,10 +68,10 @@ export function AdminInstall({ url }: { url: string }) {
     return (
       <div className="stack">
         <div className="card accent">
-          <b>관리자 앱으로 열려 있어요</b>
+          <b>{label}으로 열려 있어요</b>
         </div>
-        <a className="btn" href="/admin">
-          관리자 화면 열기
+        <a className="btn" href={openHref}>
+          {openLabel}
         </a>
       </div>
     );
@@ -68,7 +80,7 @@ export function AdminInstall({ url }: { url: string }) {
     return (
       <div className="card accent">
         <b>설치했어요</b>
-        <span className="small muted">홈 화면의 &lsquo;생활케어 관리&rsquo; 아이콘을 눌러 열어 주세요.</span>
+        <span className="small muted">홈 화면의 &lsquo;{iconName}&rsquo; 아이콘을 눌러 열어 주세요.</span>
       </div>
     );
 
@@ -86,7 +98,7 @@ export function AdminInstall({ url }: { url: string }) {
               setPrompt(null);
             }}
           >
-            관리자 앱 설치하기
+            {label} 설치하기
           </button>
         ) : (
           <ol className="steps-guide">
@@ -102,7 +114,7 @@ export function AdminInstall({ url }: { url: string }) {
             </li>
             <li>
               <span>
-                <b>설치</b>를 누르면 홈 화면에 &lsquo;생활케어 관리&rsquo;가 생겨요
+                <b>설치</b>를 누르면 홈 화면에 &lsquo;{iconName}&rsquo;가 생겨요
               </span>
             </li>
           </ol>
@@ -125,7 +137,7 @@ export function AdminInstall({ url }: { url: string }) {
         </li>
         <li>
           <span>
-            오른쪽 위 <b>추가</b>를 누르면 홈 화면에 &lsquo;생활케어 관리&rsquo;가 생겨요
+            오른쪽 위 <b>추가</b>를 누르면 홈 화면에 &lsquo;{iconName}&rsquo;가 생겨요
           </span>
         </li>
       </ol>
@@ -134,9 +146,11 @@ export function AdminInstall({ url }: { url: string }) {
   return (
     <div className="stack">
       <div className="alert">
-        <b>{env === "desktop" ? "관리자 앱은 휴대폰 전용이에요." : env === "inapp" ? "카카오톡 같은 앱 안에서는 설치할 수 없어요." : "아이폰은 Safari에서만 설치할 수 있어요."}</b>{" "}
+        <b>{env === "desktop" ? (mobileOnly ? `${label}은 휴대폰 전용이에요.` : "앱 설치는 휴대폰에서 해 주세요.") : env === "inapp" ? "카카오톡 같은 앱 안에서는 설치할 수 없어요." : "아이폰은 Safari에서만 설치할 수 있어요."}</b>{" "}
         {env === "desktop"
-          ? "휴대폰에서 아래 주소를 열어 주세요."
+          ? mobileOnly
+            ? "휴대폰에서 아래 주소를 열어 주세요."
+            : "컴퓨터에서는 설치하지 않고 바로 쓰셔도 돼요. 휴대폰에서는 아래 주소를 열어 주세요."
           : `아래 주소를 복사해서 ${/iPhone|iPad/.test(navigator.userAgent) ? "Safari" : "Chrome"}에 붙여 넣어 주세요.`}
       </div>
       <div className="card flat">

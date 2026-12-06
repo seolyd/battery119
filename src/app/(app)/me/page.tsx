@@ -24,6 +24,9 @@ export default async function Me() {
         </div>
         <PushOptIn publicKey={pushKeys()?.publicKey ?? null} />
         <ProfileForm name={c.name ?? ""} phone={c.phone ?? ""} hasDoorCode={!!c.doorCodeEnc} />
+        <Link href="/install" className="btn ghost">
+          홈 화면에 앱 설치하기
+        </Link>
         <Link href="/help" className="btn ghost">
           문의하기
         </Link>
