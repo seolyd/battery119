@@ -17,9 +17,12 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   const { kind, service } = await searchParams;
   // 메뉴 고르기: 청소기 배터리 / 칼갈이
   if (!kind && service !== "battery") return <ServicePicker />;
-  const session = await requireUser(kind ? `/order?kind=${kind}` : "/order?service=battery");
   const store = getStore();
-  const [models, closed] = await Promise.all([store.listModels({ activeOnly: true }), store.listClosedDates()]);
+  const [session, models, closed] = await Promise.all([
+    requireUser(kind ? `/order?kind=${kind}` : "/order?service=battery"),
+    store.listModels({ activeOnly: true }),
+    store.listClosedDates(),
+  ]);
   const c = session.customer;
   // 저장된 공동현관 비밀번호는 화면으로 보내지 않고, 있는지만 알려 준다
   const profile = { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc, bank: bankAccount() };

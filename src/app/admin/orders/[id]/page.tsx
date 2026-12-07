@@ -17,17 +17,18 @@ export const dynamic = "force-dynamic";
 export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const store = getStore();
-  const order = await store.getOrder(id);
-  if (!order) notFound();
-  const [customer, events, inspection, partners, closed, notes] = await Promise.all([
-    store.getCustomer(order.customerId),
-    store.listEvents(order.id),
-    store.getInspection(order.id),
+  // 주문 id만으로 알 수 있는 것은 한꺼번에, 고객 정보는 그다음에 묻는다 (DB 왕복 2번)
+  const [order, events, inspection, partners, closed, notes] = await Promise.all([
+    store.getOrder(id),
+    store.listEvents(id),
+    store.getInspection(id),
     store.listPartners(),
     store.listClosedDates(),
     store.listNotifications({ orderId: id }),
   ]);
-  const pushDevices = (await store.listPushSubscriptions({ customerId: order.customerId })).length;
+  if (!order) notFound();
+  const [customer, pushSubs] = await Promise.all([store.getCustomer(order.customerId), store.listPushSubscriptions({ customerId: order.customerId })]);
+  const pushDevices = pushSubs.length;
   const sms = smsDraft(order, events);
   // 이 상태 알림을 웹 푸시로 이미 보냈는지
   const pushedNow = sms ? notes.some((n) => n.channel === "push" && n.event === sms.event && n.status === "sent") : false;

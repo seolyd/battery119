@@ -23,11 +23,16 @@ export default async function OrderDetail({
 }) {
   const { id } = await params;
   const { new: isNew } = await searchParams;
-  const session = await requireUser(`/orders/${id}`);
   const store = getStore();
-  const order = await store.getOrder(id);
+  // 로그인 확인과 주문 정보를 한꺼번에 묻는다 (DB 왕복 1번). 내 주문이 아니면 아무것도 보여 주지 않는다.
+  const [session, order, inspection, closed, events] = await Promise.all([
+    requireUser(`/orders/${id}`),
+    store.getOrder(id),
+    store.getInspection(id),
+    store.listClosedDates(),
+    store.listEvents(id),
+  ]);
   if (!order || order.customerId !== session.userId) notFound();
-  const [inspection, closed, events] = await Promise.all([store.getInspection(order.id), store.listClosedDates(), store.listEvents(order.id)]);
   const paymentReported = events.some((e) => e.note === PAYMENT_REPORT_NOTE);
   const bank = bankAccount();
   const warranty = inWarranty(order);

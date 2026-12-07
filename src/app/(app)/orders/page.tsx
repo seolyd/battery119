@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AppBar, StatusBadge, toSeoulDate } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { requireUser, sessionCustomerId } from "@/lib/auth";
 import { formatWon } from "@/lib/domain";
 import { formatDay } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
@@ -8,8 +8,9 @@ import { getStore } from "@/lib/store";
 export const dynamic = "force-dynamic";
 
 export default async function Orders() {
-  const session = await requireUser("/orders");
-  const orders = await getStore().listOrdersByCustomer(session.userId);
+  const uid = await sessionCustomerId();
+  const [session, mine] = await Promise.all([requireUser("/orders"), uid ? getStore().listOrdersByCustomer(uid) : Promise.resolve([])]);
+  const orders = session.userId === uid ? mine : await getStore().listOrdersByCustomer(session.userId);
 
   return (
     <>

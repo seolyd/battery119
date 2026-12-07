@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandLockup } from "@/components/BrandMark";
 import { ServiceTabs } from "@/components/ServiceTabs";
 import { StatusBadge } from "@/components/ui";
-import { getSession } from "@/lib/auth";
+import { getSession, sessionCustomerId } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
 import { ABOUT, BRAND, DISCLAIMER, HERO, SERVICES_INTRO } from "@/lib/marketing";
@@ -68,13 +68,16 @@ const knifePrice = (code: string) => KNIFE_ITEMS.find((i) => i.code === code)?.p
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const session = await getSession();
   const store = getStore();
-  const [models, closed, orders] = await Promise.all([
+  const uid = await sessionCustomerId();
+  // 로그인 확인과 주문 조회를 동시에 해서 DB 왕복을 한 번으로 줄인다
+  const [session, models, closed, myOrders] = await Promise.all([
+    getSession(),
     store.listModels({ activeOnly: true }),
     store.listClosedDates(),
-    session ? store.listOrdersByCustomer(session.userId) : Promise.resolve([]),
+    uid ? store.listOrdersByCustomer(uid) : Promise.resolve([]),
   ]);
+  const orders = session && session.userId === uid ? myOrders : [];
   const catalog = toCatalog(models);
   const active = orders.filter((o) => isActive(o.status));
   const batteryFrom = catalog.length ? Math.min(...catalog.map(minPrice)) : 0;
