@@ -33,7 +33,9 @@ export function adminManifestJson() {
     short_name: "생활케어 관리",
     description: "우리단지 생활케어 운영자 전용 앱",
     start_url: "/admin",
-    scope: "/",
+    // 관리자 앱은 /admin, /admin-login, /admin-app 만 맡는다.
+    // "/"로 두면 고객 화면까지 관리자 앱 것으로 잡혀서, 고객 앱 설치 대신 관리자 앱이 뜬다.
+    scope: "/admin",
     display: "standalone",
     orientation: "portrait",
     background_color: "#18212a",
