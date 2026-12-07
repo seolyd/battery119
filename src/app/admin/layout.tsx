@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AdminNav } from "@/components/AdminNav";
 import { requireAdmin } from "@/lib/auth";
 import { adminMetadata, adminViewport } from "@/lib/adminMeta";
@@ -22,9 +21,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/admin-logo.svg" alt="" width={28} height={28} style={{ borderRadius: 7 }} />
         <span className="brand">생활케어 관리</span>
-        <Link href="/" className="admin-top-link">
+        {/* 고객 앱 정보(manifest)를 새로 읽도록 페이지를 통째로 다시 연다 */}
+        <a href="/" className="admin-top-link">
           고객 화면
-        </Link>
+        </a>
         <form action={adminLogout}>
           <button className="admin-top-link" style={{ border: 0, background: "none", cursor: "pointer" }}>
             로그아웃

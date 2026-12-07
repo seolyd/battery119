@@ -1,0 +1,97 @@
+# 예전 Supabase(서울) → 새 Supabase(미국 동부) 로 DB를 통째로 옮긴다.
+# GitHub → Actions → "DB 옮기기" → Run workflow → 확인칸에 COPY 입력.
+# 필요한 저장소 비밀값(Settings → Secrets and variables → Actions):
+#   OLD_DB_URL : 예전 프로젝트 Session pooler 주소 (postgresql://postgres.xxxx:비번@aws-0-...pooler.supabase.com:5432/postgres)
+#   NEW_DB_URL : 새 프로젝트 Session pooler 주소
+# 예전 DB는 읽기만 하고 바꾸지 않는다. 새 DB의 public 표 내용은 지우고 다시 채운다.
+name: DB 옮기기
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "새 DB 내용을 지우고 복사합니다. 계속하려면 COPY 입력"
+        required: true
+
+jobs:
+  copy:
+    if: ${{ inputs.confirm == 'COPY' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OLD_DB_URL: ${{ secrets.OLD_DB_URL }}
+      NEW_DB_URL: ${{ secrets.NEW_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 비밀값 확인
+        run: |
+          [ -n "$OLD_DB_URL" ] || { echo "::error::OLD_DB_URL 비밀값이 없어요"; exit 1; }
+          [ -n "$NEW_DB_URL" ] || { echo "::error::NEW_DB_URL 비밀값이 없어요"; exit 1; }
+          [ "$OLD_DB_URL" != "$NEW_DB_URL" ] || { echo "::error::두 주소가 같아요"; exit 1; }
+
+      - name: PostgreSQL 17 도구 설치
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: 연결 확인
+        run: |
+          psql "$OLD_DB_URL" -Atc "select 'old ok: ' || version()"
+          psql "$NEW_DB_URL" -Atc "select 'new ok: ' || version()"
+
+      - name: 새 DB에 표 만들기 (migrations 순서대로)
+        run: |
+          has=$(psql "$NEW_DB_URL" -Atc "select count(*) from information_schema.tables where table_schema='public' and table_name='customers'")
+          if [ "$has" = "0" ]; then
+            for f in $(ls supabase/migrations/*.sql | sort); do
+              echo "== $f"
+              psql "$NEW_DB_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+            done
+          else
+            echo "이미 표가 있어서 만들기는 건너뜀"
+          fi
+
+      - name: 표 구조 비교
+        run: |
+          q="select table_name||'.'||column_name from information_schema.columns where table_schema='public' order by 1"
+          psql "$OLD_DB_URL" -Atc "$q" > old_cols.txt
+          psql "$NEW_DB_URL" -Atc "$q" > new_cols.txt
+          if ! diff old_cols.txt new_cols.txt; then
+            echo "::error::예전 DB와 새 DB의 표 구조가 달라요. 위 차이를 확인해 주세요."
+            exit 1
+          fi
+          echo "구조 같음 ($(wc -l < old_cols.txt)개 열)"
+
+      - name: 예전 DB 데이터 내보내기
+        run: |
+          pg_dump "$OLD_DB_URL" --data-only --schema=public --no-owner --no-privileges -f data.sql
+          echo "덤프 크기: $(wc -c < data.sql) bytes"
+
+      - name: 새 DB 비우고 채우기
+        run: |
+          tables=$(psql "$NEW_DB_URL" -Atc "select string_agg(format('public.%I', tablename), ', ') from pg_tables where schemaname='public'")
+          psql "$NEW_DB_URL" -v ON_ERROR_STOP=1 -q -1 \
+            -c "set session_replication_role = replica" \
+            -c "truncate $tables cascade" \
+            -f data.sql
+
+      - name: 건수 비교
+        run: |
+          fail=0
+          for t in $(psql "$OLD_DB_URL" -Atc "select tablename from pg_tables where schemaname='public' order by 1"); do
+            o=$(psql "$OLD_DB_URL" -Atc "select count(*) from public.\"$t\"")
+            n=$(psql "$NEW_DB_URL" -Atc "select count(*) from public.\"$t\"")
+            mark="OK"; [ "$o" = "$n" ] || { mark="다름"; fail=1; }
+            printf "%-28s 예전 %8s  새 %8s  %s\n" "$t" "$o" "$n" "$mark"
+          done
+          [ $fail = 0 ] || { echo "::error::건수가 다른 표가 있어요"; exit 1; }
+          echo "모두 같아요. 옮기기 완료!"
+
+      - name: 덤프 파일 지우기
+        if: always()
+        run: rm -f data.sql old_cols.txt new_cols.txt
