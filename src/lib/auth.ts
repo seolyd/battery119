@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Customer } from "@/lib/domain";
@@ -31,12 +32,20 @@ export async function clearSession(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-/** 로그인한 고객. 운영자 세션이거나 계정이 없어졌으면 null */
-export async function getSession(): Promise<Session | null> {
+/** 로그인한 고객. 운영자 세션이거나 계정이 없어졌으면 null.
+ * 한 화면 안에서 여러 번 불러도 DB에는 한 번만 묻는다. */
+export const getSession = cache(async (): Promise<Session | null> => {
   const p = await payload();
   if (!p || p.role !== "customer") return null;
   const customer = await getStore().getCustomer(p.uid);
   return customer ? { userId: customer.id, customer } : null;
+});
+
+/** 쿠키에 적힌 고객 id (DB 확인 전). 다른 조회를 getSession과 동시에 시작할 때만 쓰고,
+ * 결과는 반드시 getSession이 확인된 경우에만 보여 준다. */
+export async function sessionCustomerId(): Promise<string | null> {
+  const p = await payload();
+  return p && p.role === "customer" ? p.uid : null;
 }
 
 export async function isAdmin(): Promise<boolean> {
