@@ -31,7 +31,7 @@
    | `SOLAPI_SENDER` | 솔라피에 등록한 발신번호 (예: `010-1234-5678`) |
    | `SOLAPI_TEMPLATES` | 템플릿 ID 목록. 예: `ORDER_RECEIVED=KA01TP...,PAID=KA01TP...,PICKED_UP=KA01TP...` |
    | `ADMIN_PHONE` | 새 신청·문의 문자를 받을 운영자 휴대폰 |
-   | `APP_URL` | 알림에 넣을 앱 주소. 예: `https://battery119.netlify.app` |
+   | `APP_URL` | 알림에 넣을 앱 주소. 예: `https://ourdanji.netlify.app` |
 
    `SOLAPI_TEMPLATES`에 없는 알림은 보내지 않고 기록만 남깁니다. 검수가 끝난 것부터 하나씩 추가해도 됩니다.
 
