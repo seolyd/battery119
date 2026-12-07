@@ -36,8 +36,30 @@ export async function GET() {
     }
   }
 
+  const speed = await measureDb();
+
   const ok = problems.length === 0;
-  return NextResponse.json({ ok, mode: "supabase", models, problems }, { status: ok ? 200 : 500, headers: { "content-type": "application/json; charset=utf-8" } });
+  return NextResponse.json({ ok, mode: "supabase", models, ...speed, problems }, { status: ok ? 200 : 500, headers: { "content-type": "application/json; charset=utf-8" } });
+}
+
+// 서버와 DB 사이 속도. DB를 옮기기 전후를 비교하려고 둔다.
+// db_ms: 가벼운 조회 3번 각각 걸린 시간(밀리초), db_ms_median: 그 가운데 값. 서울 DB면 150~250, 같은 지역이면 10 안팎.
+async function measureDb() {
+  const server = process.env.AWS_REGION ?? process.env.VERCEL_REGION ?? "unknown";
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return { server };
+  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const times: number[] = [];
+  try {
+    for (let i = 0; i < 3; i++) {
+      const t = performance.now();
+      await db.from("models").select("id").limit(1);
+      times.push(Math.round(performance.now() - t));
+    }
+  } catch {
+    return { server };
+  }
+  const median = [...times].sort((a, b) => a - b)[1];
+  return { server, db_ms: times, db_ms_median: median };
 }
 
 function short(e: unknown): string {
