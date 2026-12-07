@@ -24,7 +24,7 @@ describe("withCache", () => {
   it("TTL이 지나면 다시 읽는다", async () => {
     const base = createMemoryStore();
     let calls = 0;
-    const store = withCache({ ...base, listClosedDates: () => (calls++, base.listClosedDates()) }, 0);
+    const store = withCache({ ...base, listClosedDates: () => (calls++, base.listClosedDates()) }, 0, 0);
     await store.listClosedDates();
     await store.listClosedDates();
     expect(calls).toBe(2);
