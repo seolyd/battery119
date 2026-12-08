@@ -720,3 +720,11 @@ h1, h2, h3, .h2 { letter-spacing: -0.025em; }
   .brandbar { gap: 8px; }
 }
 .admin .tabbar a { font-size: 11.5px; }
+.mk-notice p { margin: 0; }
+.mk-notice b { color: var(--fg); }
+.mk-warn { font-size: 13px; }
+.mk-form { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.mk-form textarea { min-height: 64px; }
+.mk-notice .btn { margin-top: 4px; }
+.mk-mine { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -8px 0 12px; }
+.mk-notice a.btn { color: var(--on-accent); }

@@ -32,6 +32,7 @@ const toMarketPost = (r: Row): MarketPost => ({
   imageUrl: (r.image_url as string) ?? null,
   status: r.status as MarketPost["status"],
   hidden: !!r.hidden,
+  customerId: (r.customer_id as string) ?? null,
   createdAt: r.created_at as string,
 });
 

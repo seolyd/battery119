@@ -37,6 +37,11 @@ export async function GET() {
       const r11 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
         .from("market_posts").select("id").limit(1);
       if (r11.error) problems.push(`단지 당근 DB 변경(0011) 실행 필요: ${r11.error.message}`);
+      else {
+        const r12 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+          .from("market_posts").select("customer_id").limit(1);
+        if (r12.error) problems.push(`단지 당근 직접 올리기 DB 변경(0012) 실행 필요: ${r12.error.message}`);
+      }
     } catch (e) {
       problems.push(`DB 점검 실패: ${short(e)}`);
     }

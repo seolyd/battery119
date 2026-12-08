@@ -13,13 +13,16 @@ const ERRORS: Record<string, string> = {
 
 export default async function AdminMarket({ searchParams }: { searchParams: Promise<{ error?: string; added?: string }> }) {
   const sp = await searchParams;
-  const posts = await getStore().listMarketPosts();
+  const store = getStore();
+  const posts = await store.listMarketPosts();
+  const ids = [...new Set(posts.map((p) => p.customerId).filter((x): x is string => !!x))];
+  const who = new Map((ids.length ? await store.listCustomers(ids) : []).map((c) => [c.id, `${c.dong}동 ${c.ho}호`]));
 
   return (
     <>
       <h1 className="h2">단지 당근</h1>
       <p className="small muted">
-        주민이 문의하기로 보낸 당근 링크를 확인하고 올려 주세요. 주민 화면의 [단지 당근]에 최근 올린 순으로 보여요. 거래가 끝나면 상태를 바꾸거나 숨겨 주세요.
+        주민이 직접 올린 글과 관리자가 올린 글이 주민 화면의 [단지 당근]에 최근 올린 순으로 보여요. 단지 글이 아니거나 광고·중복 글이면 숨기거나 삭제해 주세요.
       </p>
       {sp.error && ERRORS[sp.error] && (
         <div className="alert err">
@@ -61,6 +64,8 @@ export default async function AdminMarket({ searchParams }: { searchParams: Prom
                 <span className="small muted">
                   {MARKET_STATUS_LABEL[p.status]} · {p.price === null ? "가격 미정" : p.price === 0 ? "나눔" : formatWon(p.price)} · {timeAgo(p.createdAt)}
                   {p.hidden && " · 숨김"}
+                  {" · "}
+                  {p.customerId ? `올린 사람 ${who.get(p.customerId) ?? "(삭제된 계정)"}` : "관리자가 올림"}
                 </span>
                 <a className="small" href={p.url} target="_blank" rel="noopener noreferrer" style={{ display: "block", wordBreak: "break-all" }}>
                   {p.url}
