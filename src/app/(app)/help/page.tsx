@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Help({ searchParams }: { searchParams: Promise<{ order?: string; topic?: string }> }) {
   const { order, topic } = await searchParams;
-  const session = await requireUser(order ? `/help?order=${order}` : topic === "items" ? "/help?topic=items" : "/help");
+  const session = await requireUser(order ? `/help?order=${order}` : topic === "items" ? "/help?topic=items" : topic === "market" ? "/help?topic=market" : "/help");
   const store = getStore();
   const [orders, inquiries] = await Promise.all([store.listOrdersByCustomer(session.userId), store.listInquiries({ customerId: session.userId })]);
   const orderLabel = new Map(orders.map((o) => [o.id, `${o.orderNo} · ${o.brand} ${o.modelName}`.slice(0, 60)]));
@@ -32,7 +32,7 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ o
         <InquiryForm
           orders={orders.slice(0, 10).map((o) => ({ id: o.id, label: orderLabel.get(o.id)! }))}
           defaultOrderId={order && orderLabel.has(order) ? order : null}
-          defaultTopic={topic === "items" ? "맡길 품목 늘려주세요" : order ? "주문·진행 문의" : null}
+          defaultTopic={topic === "items" ? "맡길 품목 늘려주세요" : topic === "market" ? "단지 당근 공유" : order ? "주문·진행 문의" : null}
         />
 
         {inquiries.length > 0 && (

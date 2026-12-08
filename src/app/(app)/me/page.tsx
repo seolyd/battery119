@@ -15,7 +15,7 @@ export default async function Me() {
 
   return (
     <>
-      <AppBar title="내 정보" />
+      <AppBar title="내 정보" me={false} />
       <main className="content">
         <div className="card flat">
           <span className="small muted">우리 집</span>

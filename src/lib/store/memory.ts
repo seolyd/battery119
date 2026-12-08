@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, OrderEvent, Partner, PushSubscriptionRecord } from "@/lib/domain";
 import { newAccessToken } from "@/lib/token";
+import type { MarketPost } from "@/lib/market";
 import seedModels from "@/data/models.json";
 import { seoulToday } from "@/lib/schedule";
 import { phoneDigits as digits } from "@/lib/phone";
@@ -24,6 +25,7 @@ interface Db {
   inquiries: Map<string, Inquiry>;
   notifications: NotificationLog[];
   pushSubs: Map<string, PushSubscriptionRecord>;
+  market: Map<string, MarketPost>;
 }
 
 type SeedModel = Omit<Model, "partnerId" | "active"> & { active?: boolean };
@@ -52,6 +54,15 @@ export function createMemoryDb(): Db {
     inquiries: new Map(),
     notifications: [],
     pushSubs: new Map(),
+    market: new Map(
+      [
+        { url: "https://www.daangn.com/articles/1307633587", title: "당근 게시글 1 (데모)", price: 15000, place: "잠실동", status: "selling" as const, ago: 17 },
+        { url: "https://www.daangn.com/articles/1300683031", title: "당근 게시글 2 (데모)", price: 3000, place: "잠실동", status: "reserved" as const, ago: 300 },
+      ].map(({ ago, ...p }, i): [string, MarketPost] => {
+        const id = `demo-market-${i + 1}`;
+        return [id, { ...p, id, imageUrl: null, hidden: false, createdAt: new Date(Date.now() - ago * 60_000).toISOString() }];
+      }),
+    ),
   };
 }
 
@@ -250,6 +261,36 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
     },
     async deletePushSubscription(endpoint) {
       db.pushSubs.delete(endpoint);
+    },
+
+    async listMarketPosts(opts) {
+      return clone(
+        [...db.market.values()].filter((p) => !opts?.visibleOnly || !p.hidden).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      );
+    },
+    async createMarketPost(input) {
+      const p: MarketPost = {
+        title: "",
+        price: null,
+        place: null,
+        imageUrl: null,
+        status: "selling",
+        hidden: false,
+        ...input,
+        id: randomUUID(),
+        createdAt: now(),
+      };
+      db.market.set(p.id, p);
+      return clone(p);
+    },
+    async updateMarketPost(id, patch) {
+      const p = db.market.get(id);
+      if (!p) throw new Error("게시글을 찾을 수 없어요.");
+      Object.assign(p, patch);
+      return clone(p);
+    },
+    async deleteMarketPost(id) {
+      db.market.delete(id);
     },
   };
 }

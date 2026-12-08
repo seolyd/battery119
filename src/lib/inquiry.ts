@@ -1,6 +1,6 @@
 // 문의 종류. DB를 바꾸지 않도록 문의 본문 맨 앞에 "[종류] "로 붙여 저장한다.
 
-export const INQUIRY_TOPICS = ["주문·진행 문의", "가격 문의", "맡길 품목 늘려주세요", "기타"] as const;
+export const INQUIRY_TOPICS = ["주문·진행 문의", "가격 문의", "맡길 품목 늘려주세요", "단지 당근 공유", "기타"] as const;
 export type InquiryTopic = (typeof INQUIRY_TOPICS)[number];
 
 export function withTopic(topic: string, body: string): string {

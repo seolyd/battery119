@@ -10,6 +10,7 @@ import type {
   OrderStatus,
   Partner,
 } from "@/lib/domain";
+import type { MarketPost, MarketPostPatch, NewMarketPost } from "@/lib/market";
 
 export type NewOrder = Omit<
   Order,
@@ -116,4 +117,10 @@ export interface Store {
   savePushSubscription(sub: Omit<PushSubscriptionRecord, "id" | "createdAt">): Promise<void>;
   listPushSubscriptions(who: { customerId: string } | { admin: true }): Promise<PushSubscriptionRecord[]>;
   deletePushSubscription(endpoint: string): Promise<void>;
+
+  /** 단지 당근 게시글 링크. 최근 올린 순 */
+  listMarketPosts(opts?: { visibleOnly?: boolean }): Promise<MarketPost[]>;
+  createMarketPost(input: NewMarketPost): Promise<MarketPost>;
+  updateMarketPost(id: string, patch: MarketPostPatch): Promise<MarketPost>;
+  deleteMarketPost(id: string): Promise<void>;
 }
