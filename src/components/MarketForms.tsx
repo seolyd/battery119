@@ -24,13 +24,13 @@ export function MarketUpload({ loggedIn }: { loggedIn: boolean }) {
         </p>
         {loggedIn ? (
           <form action={action} className="mk-form">
-            <input
+            <textarea
               name="link"
               required
+              rows={4}
               maxLength={1000}
-              inputMode="url"
               autoComplete="off"
-              placeholder="복사한 당근 링크 붙여 넣기"
+              placeholder={"여기를 길게 눌러 붙여 넣기\n예) 당근에서 공유합니다. https://www.daangn.com/…"}
               aria-label="당근 링크"
               key={state.ok ? "sent" : "draft"}
             />
