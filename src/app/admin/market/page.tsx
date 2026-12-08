@@ -1,5 +1,5 @@
 import { formatWon } from "@/lib/domain";
-import { MARKET_STATUS_LABEL, timeAgo, type MarketStatus } from "@/lib/market";
+import { daangnThumb, MARKET_STATUS_LABEL, timeAgo, type MarketStatus } from "@/lib/market";
 import { getStore } from "@/lib/store";
 import { addMarketPost, deleteMarketPost, refreshMarketPost, updateMarketPost } from "./actions";
 
@@ -52,7 +52,7 @@ export default async function AdminMarket({ searchParams }: { searchParams: Prom
             <div className="mk-admin-top">
               {p.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.imageUrl} alt="" referrerPolicy="no-referrer" />
+                <img src={daangnThumb(p.imageUrl)!} alt="" referrerPolicy="no-referrer" />
               ) : (
                 <span className="mk-noimg" aria-hidden="true">🥕</span>
               )}

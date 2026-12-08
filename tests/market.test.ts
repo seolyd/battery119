@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractDaangnUrl, parseDaangnHtml, timeAgo } from "@/lib/market";
+import { daangnThumb, extractDaangnUrl, needsRefresh, parseDaangnHtml, timeAgo } from "@/lib/market";
 import { createMemoryStore } from "@/lib/store/memory";
 
 describe("extractDaangnUrl", () => {
@@ -30,7 +30,7 @@ describe("parseDaangnHtml", () => {
   it("제목·사진·가격·동네·상태를 읽는다", () => {
     expect(parseDaangnHtml(page)).toEqual({
       title: "스텐 접이식 빨래 건조대",
-      imageUrl: "https://img.kr.gcp-karroter.net/origin/article/202612/a.webp?f=webp&q=95&s=1200x630",
+      imageUrl: "https://img.kr.gcp-karroter.net/origin/article/202612/a.webp?q=82&s=300x300&t=crop&service=webapp&f=webp",
       price: 3000,
       place: "잠실4동",
       status: "selling",
@@ -71,5 +71,25 @@ describe("메모리 저장소 단지 당근", () => {
     expect((await store.listMarketPosts({ visibleOnly: true })).some((x) => x.id === p.id)).toBe(false);
     await store.deleteMarketPost(p.id);
     expect((await store.listMarketPosts()).length).toBe(before);
+  });
+});
+
+describe("daangnThumb", () => {
+  it("당근 사진은 목록용 정사각형 주소로 바꾼다", () => {
+    expect(daangnThumb("https://img.kr.gcp-karroter.net/origin/article/202611/x.webp?f=webp&q=95&s=1200x630&service=webapp&t=cover")).toBe(
+      "https://img.kr.gcp-karroter.net/origin/article/202611/x.webp?q=82&s=300x300&t=crop&service=webapp&f=webp",
+    );
+  });
+  it("다른 사진은 그대로 둔다", () => {
+    expect(daangnThumb("https://example.com/a.jpg?s=1")).toBe("https://example.com/a.jpg?s=1");
+    expect(daangnThumb(null)).toBeNull();
+  });
+});
+
+describe("needsRefresh", () => {
+  it("비었거나 제목에 가격이 붙은 글만 다시 읽는다", () => {
+    expect(needsRefresh({ title: "" })).toBe(true);
+    expect(needsRefresh({ title: "시디즈 아이블 서울대 의자 | 50,000원" })).toBe(true);
+    expect(needsRefresh({ title: "시디즈 아이블 서울대 의자" })).toBe(false);
   });
 });

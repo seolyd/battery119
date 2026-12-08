@@ -83,6 +83,24 @@ function priceFrom(text: string | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * 당근 사진 주소를 목록용 정사각형 썸네일 주소로 바꾼다.
+ * 링크 미리보기용 사진(s=1200x630&t=cover)은 가로로 잘려 있어서 정사각형 칸에 넣으면 확대돼 보인다.
+ * 당근 앱 목록과 같은 주소(s=300x300&t=crop)를 쓴다. 당근 사진이 아니면 그대로 둔다.
+ */
+export function daangnThumb(url: string | null): string | null {
+  if (!url) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return url;
+  }
+  if (u.protocol !== "https:" || !/(^|\.)[a-z0-9-]*karroter\.net$/.test(u.hostname)) return url;
+  u.search = "?q=82&s=300x300&t=crop&service=webapp&f=webp";
+  return u.toString();
+}
+
 /** 당근 글 페이지의 상품 정보(JSON-LD Product) */
 function jsonLdProduct(html: string): { name: string | null; price: number | null; availability: string | null } | null {
   for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -139,11 +157,16 @@ export function parseDaangnHtml(html: string): {
   const title = product?.name ?? (rawTitle ? cleanTitle(rawTitle) : null);
   const desc = metaContent(html, "og:description") ?? metaContent(html, "description");
   const image = metaContent(html, "og:image") ?? metaContent(html, "twitter:image");
-  const imageUrl = image && /^https:\/\//.test(image) ? image : null;
+  const imageUrl = image && /^https:\/\//.test(image) ? daangnThumb(image) : null;
   const price = product?.price ?? priceFrom(rawTitle) ?? priceFrom(desc);
   // 글을 올린 동네: 페이지 데이터에서 맨 처음 나오는 region (예: {"dbId":"429","name":"잠실4동",...})
   const region = /"region":\{"dbId":"?\d+"?,"name":"([^"]{1,20})"/.exec(html)?.[1] ?? null;
   return { title, imageUrl, price, place: region, status: statusFrom(product?.availability ?? null) };
+}
+
+/** 예전 방식으로 읽어서 제목에 "| 50,000원"이 붙은 글. 다시 읽어서 고친다 */
+export function needsRefresh(p: Pick<MarketPost, "title">): boolean {
+  return !p.title || /\s\|\s*([\d,]+\s*원|나눔)/.test(p.title);
 }
 
 /** 서버에서 당근 글을 열어 정보를 읽는다. 실패하면 null */

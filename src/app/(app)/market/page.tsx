@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AppBar } from "@/components/ui";
 import { formatWon } from "@/lib/domain";
-import { fetchDaangnMeta, MARKET_STATUS_LABEL, timeAgo, type MarketPost } from "@/lib/market";
+import { daangnThumb, fetchDaangnMeta, MARKET_STATUS_LABEL, needsRefresh, timeAgo, type MarketPost } from "@/lib/market";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ const RETRY_MS = 30 * 60_000;
 async function fillMissing(posts: MarketPost[]): Promise<MarketPost[]> {
   const store = getStore();
   const now = Date.now();
-  const empty = posts.filter((p) => !p.title && now - (tried.get(p.id) ?? 0) > RETRY_MS).slice(0, 4);
+  const empty = posts.filter((p) => needsRefresh(p) && now - (tried.get(p.id) ?? 0) > RETRY_MS).slice(0, 4);
   for (const p of empty) tried.set(p.id, now);
   if (!empty.length) return posts;
   const filled = new Map<string, MarketPost>();
@@ -27,11 +27,12 @@ async function fillMissing(posts: MarketPost[]): Promise<MarketPost[]> {
       try {
         filled.set(
           p.id,
+          // 관리자가 링크만 올린 글이나 예전 방식으로 읽은 글이라서 당근 값으로 채운다 (못 읽은 값은 그대로 둔다)
           await store.updateMarketPost(p.id, {
             title: meta.title,
-            imageUrl: p.imageUrl ?? meta.imageUrl,
-            price: p.price ?? meta.price,
-            place: p.place ?? meta.place,
+            imageUrl: meta.imageUrl ?? p.imageUrl,
+            price: meta.price ?? p.price,
+            place: meta.place ?? p.place,
             ...(meta.status ? { status: meta.status } : {}),
           }),
         );
@@ -73,7 +74,7 @@ export default async function Market() {
                 <a href={p.url} target="_blank" rel="noopener noreferrer" className="mk-item">
                   {p.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className="mk-thumb" src={p.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                    <img className="mk-thumb" src={daangnThumb(p.imageUrl)!} alt="" loading="lazy" referrerPolicy="no-referrer" />
                   ) : (
                     <span className="mk-thumb mk-noimg" aria-hidden="true">
                       🥕
