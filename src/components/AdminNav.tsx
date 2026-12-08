@@ -8,6 +8,7 @@ const ICON = {
   orders: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
   inquiries: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   models: "M7 3h10v18H7zM10 3V1.5h4V3M10 9h4M10 13h4",
+  market: "M14.5 9.5 5 19M14.5 9.5c1.5 1.5 1.7 4 .3 5.4L8.5 21.2 2.8 15.5l6.3-6.3c1.4-1.4 3.9-1.2 5.4.3zM15 9c0-2.5 1-4.5 3-6M15 9c2.5 0 4.5-1 6-3",
   setup: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z",
 };
 
@@ -18,6 +19,7 @@ export function AdminNav({ openInquiries = 0, waiting = 0 }: { openInquiries?: n
     { href: "/admin/orders", label: "주문", d: ICON.orders, n: waiting },
     { href: "/admin/inquiries", label: "문의", d: ICON.inquiries, n: openInquiries },
     { href: "/admin/models", label: "모델·가격", d: ICON.models, n: 0 },
+    { href: "/admin/market", label: "당근", d: ICON.market, n: 0 },
     { href: "/admin/setup", label: "설정", d: ICON.setup, n: 0 },
   ];
   const path = usePathname();

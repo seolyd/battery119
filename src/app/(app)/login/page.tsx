@@ -13,7 +13,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <AppBar title="로그인" back="/" />
+      <AppBar title="로그인" back="/" me={false} />
       <main className="content">
         <h1 className="h2">동·호수로 시작하기</h1>
         <p className="lead">파크리오 동·호수, 휴대폰 번호, 숫자 4자리 비밀번호로 로그인해요.</p>

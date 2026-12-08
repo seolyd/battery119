@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandLockup } from "@/components/BrandMark";
 import { KakaoChannelBox } from "@/components/KakaoChannel";
 import { ServiceTabs } from "@/components/ServiceTabs";
-import { StatusBadge } from "@/components/ui";
+import { MeLink, StatusBadge } from "@/components/ui";
 import { getSession, sessionCustomerId } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
@@ -95,15 +95,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     <>
       <header className="brandbar">
         <BrandLockup compact />
-        {session ? (
-          <Link href="/orders" className="brandbar-link">
-            내 신청
-          </Link>
-        ) : (
-          <Link href="/login" className="brandbar-link">
-            로그인
-          </Link>
-        )}
+        <span className="brandbar-right">
+          {session ? (
+            <Link href="/orders" className="brandbar-link">
+              내 신청
+            </Link>
+          ) : (
+            <Link href="/login" className="brandbar-link">
+              로그인
+            </Link>
+          )}
+          <MeLink />
+        </span>
       </header>
 
       <main className="landing">

@@ -10,7 +10,19 @@ import {
   type OrderStatus,
 } from "@/lib/domain";
 
-export function AppBar({ title, back, sub }: { title: string; back?: string; sub?: string }) {
+/** 위쪽 막대의 [내 정보] 버튼 (아래 메뉴에서 위로 옮겼다) */
+export function MeLink() {
+  return (
+    <Link href="/me" className="brandbar-link me-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+      </svg>
+      내 정보
+    </Link>
+  );
+}
+
+export function AppBar({ title, back, sub, me = true }: { title: string; back?: string; sub?: string; /** 오른쪽에 [내 정보] 버튼 */ me?: boolean }) {
   return (
     <header className="appbar">
       {back && (
@@ -20,6 +32,7 @@ export function AppBar({ title, back, sub }: { title: string; back?: string; sub
       )}
       <span className="title">{title}</span>
       {sub && <span className="sub">{sub}</span>}
+      {me && <MeLink />}
     </header>
   );
 }

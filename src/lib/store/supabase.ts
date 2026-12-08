@@ -2,6 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, OrderEvent, Partner, PushSubscriptionRecord } from "@/lib/domain";
 import { newAccessToken } from "@/lib/token";
+import type { MarketPost } from "@/lib/market";
 import { UnitFullError, UnitTakenError, type Store } from "./types";
 
 // 운영 저장소. 서비스 롤 키로 서버에서만 접근한다 (테이블은 RLS로 외부 접근 차단).
@@ -19,6 +20,18 @@ const toCustomer = (r: Row): Customer => ({
   lockedUntil: (r.locked_until as string) ?? null,
   doorCodeEnc: (r.door_code_enc as string) ?? null,
   kakaoLinkedAt: (r.kakao_linked_at as string) ?? null,
+  createdAt: r.created_at as string,
+});
+
+const toMarketPost = (r: Row): MarketPost => ({
+  id: r.id as string,
+  url: r.url as string,
+  title: (r.title as string) ?? "",
+  price: (r.price as number) ?? null,
+  place: (r.place as string) ?? null,
+  imageUrl: (r.image_url as string) ?? null,
+  status: r.status as MarketPost["status"],
+  hidden: !!r.hidden,
   createdAt: r.created_at as string,
 });
 
@@ -92,6 +105,7 @@ const toInspection = (r: Row): Inspection => ({
 });
 
 const snake: Record<string, string> = {
+  imageUrl: "image_url",
   doorCodeEnc: "door_code_enc",
   pinHash: "pin_hash",
   failedCount: "failed_count",
@@ -339,6 +353,20 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
     },
     async deletePushSubscription(endpoint) {
       must(await db.from("push_subscriptions").delete().eq("endpoint", endpoint));
+    },
+
+    async listMarketPosts(opts) {
+      const q = db.from("market_posts").select("*").order("created_at", { ascending: false }).limit(200);
+      return must(await (opts?.visibleOnly ? q.eq("hidden", false) : q)).map(toMarketPost);
+    },
+    async createMarketPost(input) {
+      return toMarketPost(must(await db.from("market_posts").insert(toRow(input)).select().single()));
+    },
+    async updateMarketPost(id, patch) {
+      return toMarketPost(must(await db.from("market_posts").update(toRow(patch)).eq("id", id).select().single()));
+    },
+    async deleteMarketPost(id) {
+      must(await db.from("market_posts").delete().eq("id", id));
     },
   };
 }

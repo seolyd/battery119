@@ -34,6 +34,9 @@ export async function GET() {
       const r10 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
         .from("customers").select("deleted_at").limit(1);
       if (r10.error) problems.push(`계정 삭제 DB 변경(0010) 실행 필요: ${r10.error.message}`);
+      const r11 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+        .from("market_posts").select("id").limit(1);
+      if (r11.error) problems.push(`단지 당근 DB 변경(0011) 실행 필요: ${r11.error.message}`);
     } catch (e) {
       problems.push(`DB 점검 실패: ${short(e)}`);
     }
