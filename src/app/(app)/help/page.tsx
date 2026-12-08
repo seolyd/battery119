@@ -1,4 +1,6 @@
 import { InquiryForm } from "@/components/HelpForms";
+import { KakaoChannelBox } from "@/components/KakaoChannel";
+import { kakaoChannelUrl } from "@/lib/kakao";
 import { AppBar, toSeoulDateTime } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { inquiryText, inquiryTopic } from "@/lib/inquiry";
@@ -17,7 +19,11 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ o
     <>
       <AppBar title="문의하기" back="/" />
       <main className="content">
-        <p className="lead">궁금한 점을 남겨 주세요. 답변은 앱을 통해 알려 드려요. 문의하기 메뉴에서 확인할 수 있어요.</p>
+        <p className="lead">
+          궁금한 점을 남겨 주세요. 답변은 앱을 통해 알려 드려요. 문의하기 메뉴에서 확인할 수 있어요.
+          {kakaoChannelUrl() && " 카카오톡 채널로 물어보셔도 돼요."}
+        </p>
+        <KakaoChannelBox variant="chat" />
         {!session.customer.phone && (
           <div className="alert">
             <b>연락처가 없어요.</b> 내 정보에 휴대폰 번호를 저장하면 답변 알림을 받을 수 있어요.

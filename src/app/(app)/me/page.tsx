@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ProfileForm } from "@/components/ProfileForm";
 import { AppBar } from "@/components/ui";
 import { PushOptIn } from "@/components/PushOptIn";
+import { KakaoChannelBox } from "@/components/KakaoChannel";
 import { requireUser } from "@/lib/auth";
 import { pushKeys } from "@/lib/push";
 import { logout } from "../login/actions";
@@ -24,6 +25,7 @@ export default async function Me() {
         </div>
         <PushOptIn publicKey={pushKeys()?.publicKey ?? null} />
         <ProfileForm name={c.name ?? ""} phone={c.phone ?? ""} hasDoorCode={!!c.doorCodeEnc} />
+        <KakaoChannelBox />
         <Link href="/install" className="btn ghost">
           홈 화면에 앱 설치하기
         </Link>
