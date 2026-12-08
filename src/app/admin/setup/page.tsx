@@ -71,7 +71,7 @@ export default function AdminSetup() {
         <Row ok={!!kakaoChannelUrl()} label="카카오톡 채널 (무료, 선택)">
           <span className="small muted">
             {kakaoChannelUrl()
-              ? `${kakaoChannelUrl()} · 고객 링크 화면에 "카카오톡으로 소식 받기"가 보여요.`
+              ? `${kakaoChannelUrl()} · 고객 링크 화면의 "카카오톡으로 소식 받기"와 홈·내 정보·문의하기의 카톡 문의 버튼이 보여요.`
               : "KAKAO_CHANNEL_URL에 채널 주소(https://pf.kakao.com/_xxxxx)를 넣으면, 번호 노출 없이 카톡으로 소식을 보낼 수 있어요."}
           </span>
         </Row>

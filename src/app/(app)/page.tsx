@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLockup } from "@/components/BrandMark";
+import { KakaoChannelBox } from "@/components/KakaoChannel";
 import { ServiceTabs } from "@/components/ServiceTabs";
 import { StatusBadge } from "@/components/ui";
 import { getSession, sessionCustomerId } from "@/lib/auth";
@@ -277,6 +278,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             <span>{SERVICES_INTRO.soonBody}</span>
           </Link>
         </section>
+
+        <KakaoChannelBox />
 
         <footer className="landing-foot">
           <BrandLockup compact />
