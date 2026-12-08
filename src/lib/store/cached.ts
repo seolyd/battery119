@@ -3,10 +3,11 @@ import type { Store } from "./types";
 // 서버(미국)와 DB 사이가 멀어서 DB에 한 번 다녀오는 데 0.5초쯤 걸린다.
 // 거의 바뀌지 않는 정보(모델·가격표, 휴무일, 협력업체)는 서버가 잠깐 기억해 두고 다시 쓰게 한다.
 // 관리자가 가격을 바꾸면 이 서버의 기억은 바로 지우고, 다른 서버도 기억 시간이 지나면 새 값을 읽는다.
-// 배터리 모델·가격표와 협력업체는 거의 바뀌지 않아서 10분, 휴무일은 1분 기억한다.
+// 배터리 모델·가격표, 협력업체, 단지 당근 목록은 30분, 휴무일은 1분 기억한다.
+// 관리자가 바꾸면 그 서버의 기억은 바로 지운다. 다른 서버는 최대 30분 뒤에 새 값을 읽는다.
 // (칼갈이 품목·가격은 DB가 아니라 코드에 있어서 DB에 가지 않는다)
 const TTL_MS = 60_000;
-const LONG_TTL_MS = 10 * 60_000;
+const LONG_TTL_MS = 30 * 60_000;
 
 export function withCache(store: Store, ttlMs = TTL_MS, longTtlMs = LONG_TTL_MS): Store {
   const memo = new Map<string, { at: number; value: Promise<unknown> }>();
@@ -22,6 +23,14 @@ export function withCache(store: Store, ttlMs = TTL_MS, longTtlMs = LONG_TTL_MS)
   const forget = (prefix: string) => {
     for (const k of memo.keys()) if (k.startsWith(prefix)) memo.delete(k);
   };
+  /** 바꾸는 작업은 성공하든 실패하든 끝나면 기억을 지운다 */
+  async function changing<T>(prefix: string, run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
+    } finally {
+      forget(prefix);
+    }
+  }
 
   return {
     ...store,
@@ -36,5 +45,10 @@ export function withCache(store: Store, ttlMs = TTL_MS, longTtlMs = LONG_TTL_MS)
     },
     listPartners: () => cached("partners", () => store.listPartners()),
     listClosedDates: () => cached("closed", () => store.listClosedDates(), ttlMs),
+
+    listMarketPosts: (opts) => cached(`market:${opts?.visibleOnly ? "visible" : "all"}`, () => store.listMarketPosts(opts)),
+    createMarketPost: (input) => changing("market:", () => store.createMarketPost(input)),
+    updateMarketPost: (id, patch) => changing("market:", () => store.updateMarketPost(id, patch)),
+    deleteMarketPost: (id) => changing("market:", () => store.deleteMarketPost(id)),
   };
 }

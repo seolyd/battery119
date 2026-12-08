@@ -30,3 +30,23 @@ describe("withCache", () => {
     expect(calls).toBe(2);
   });
 });
+
+describe("단지 당근 목록 기억", () => {
+  it("30분 기억하고, 올리거나 고치면 바로 새로 읽는다", async () => {
+    const { withCache } = await import("@/lib/store/cached");
+    const { createMemoryStore } = await import("@/lib/store/memory");
+    const base = createMemoryStore();
+    let reads = 0;
+    const counting = { ...base, listMarketPosts: (o?: { visibleOnly?: boolean }) => (reads++, base.listMarketPosts(o)) };
+    const store = withCache(counting);
+    await store.listMarketPosts({ visibleOnly: true });
+    await store.listMarketPosts({ visibleOnly: true });
+    expect(reads).toBe(1);
+    const p = await store.createMarketPost({ url: "https://www.daangn.com/articles/9", title: "새 글" });
+    expect((await store.listMarketPosts({ visibleOnly: true }))[0].id).toBe(p.id);
+    expect(reads).toBe(2);
+    await store.updateMarketPost(p.id, { hidden: true });
+    expect((await store.listMarketPosts({ visibleOnly: true })).some((x) => x.id === p.id)).toBe(false);
+    expect(reads).toBe(3);
+  });
+});
