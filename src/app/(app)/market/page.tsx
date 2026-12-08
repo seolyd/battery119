@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { MarketSubmitForm } from "@/components/MarketForms";
+import { MarketUpload } from "@/components/MarketForms";
 import { AppBar } from "@/components/ui";
 import { sessionCustomerId } from "@/lib/auth";
 import { formatWon } from "@/lib/domain";
@@ -62,21 +61,7 @@ export default async function Market() {
             믿을 수 있는 이웃과 함께 해요.
           </h1>
         </section>
-        <div className="mk-notice">
-          <p>
-            당근에서 <b>[공유하기]</b> 버튼을 누르고 <b>링크를 복사</b>하여 그대로 올려 주세요.
-          </p>
-          <p className="mk-warn">
-            단지 내 게시물이 아닌 내용은 관리자에 의해 즉시 삭제될 수 있으며, 광고성 글이나 같은 글을 중복 게재하면 계정이 삭제될 수 있습니다.
-          </p>
-          {me ? (
-            <MarketSubmitForm />
-          ) : (
-            <Link href="/login?next=/market" className="btn">
-              로그인하고 내 당근 글 올리기
-            </Link>
-          )}
-        </div>
+        <MarketUpload loggedIn={!!me} />
 
         {posts.length === 0 ? (
           <p className="muted" style={{ textAlign: "center", padding: "40px 0" }}>

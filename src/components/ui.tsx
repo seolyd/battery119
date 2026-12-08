@@ -13,11 +13,10 @@ import {
 /** 위쪽 막대의 [내 정보] 버튼 (아래 메뉴에서 위로 옮겼다) */
 export function MeLink() {
   return (
-    <Link href="/me" className="brandbar-link me-link">
+    <Link href="/me" className="me-link" aria-label="내 정보" title="내 정보">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
       </svg>
-      내 정보
     </Link>
   );
 }
