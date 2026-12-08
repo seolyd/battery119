@@ -8,10 +8,16 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "단지 당근" };
 
+/** 당근에서 읽기를 시도한 시각. 실패한 글을 화면 열 때마다 다시 읽느라 느려지지 않게 30분 쉰다 */
+const tried = new Map<string, number>();
+const RETRY_MS = 30 * 60_000;
+
 /** 제목이 비어 있는 글(관리자가 링크만 올린 글)은 처음 볼 때 당근에서 정보를 읽어 채워 둔다 */
 async function fillMissing(posts: MarketPost[]): Promise<MarketPost[]> {
   const store = getStore();
-  const empty = posts.filter((p) => !p.title).slice(0, 4);
+  const now = Date.now();
+  const empty = posts.filter((p) => !p.title && now - (tried.get(p.id) ?? 0) > RETRY_MS).slice(0, 4);
+  for (const p of empty) tried.set(p.id, now);
   if (!empty.length) return posts;
   const filled = new Map<string, MarketPost>();
   await Promise.all(
