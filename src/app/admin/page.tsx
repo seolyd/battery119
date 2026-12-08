@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui";
-import { formatWon, type Order } from "@/lib/domain";
+import { formatWon, PAYMENT_REPORT_NOTE, type Order } from "@/lib/domain";
 import { formatDay, isDeliveryDay, isPickupDay, seoulToday, VISIT_WINDOW } from "@/lib/schedule";
 import { PushOptIn } from "@/components/PushOptIn";
 import { pushKeys } from "@/lib/push";
@@ -24,6 +24,9 @@ export default async function AdminToday() {
   );
   const quotes = orders.filter((o) => o.status === "REQUESTED");
   const payments = orders.filter((o) => o.status === "PAYMENT_PENDING");
+  // 고객이 '입금 완료'를 누른 주문은 위로 올리고 표시한다
+  const reported = new Set(await store.orderIdsWithNote(payments.map((o) => o.id), PAYMENT_REPORT_NOTE));
+  payments.sort((a, b) => Number(reported.has(b.id)) - Number(reported.has(a.id)));
   const staleCut = Date.now() - STALE_DAYS * 86400_000;
   const atPartner = orders.filter((o) => (o.status === "AT_PARTNER" || o.status === "REPAIRING") && new Date(o.updatedAt).getTime() < staleCut);
   const inShop = orders.filter((o) => ["PICKED_UP", "AT_PARTNER", "REPAIRING", "QC", "NOT_REPAIRABLE"].includes(o.status));
@@ -56,7 +59,7 @@ export default async function AdminToday() {
         </Link>
         <Link className={`tile ${payments.length ? "hot" : ""}`} href="/admin/orders?status=PAYMENT_PENDING">
           <span className="v">{payments.length}</span>
-          <span className="k">입금 확인 대기</span>
+          <span className="k">입금 확인 대기{reported.size ? ` (입금 완료 ${reported.size})` : ""}</span>
         </Link>
         <Link className={`tile ${quotes.length ? "hot" : ""}`} href="/admin/orders?status=REQUESTED">
           <span className="v">{quotes.length}</span>
@@ -115,9 +118,15 @@ export default async function AdminToday() {
               payments.map((o) => (
                 <Link key={o.id} href={`/admin/orders/${o.id}`} className="row" style={{ textDecoration: "none" }}>
                   <span>
-                    {o.dong}동 {o.ho}호 · {o.brand}
+                    {o.dong}동 {o.ho}호 · {o.category === "knife" ? "칼갈이" : o.brand}
                     <br />
                     <span className="small muted mono">{o.orderNo}</span>
+                    {reported.has(o.id) && (
+                      <>
+                        <br />
+                        <span className="badge ok">고객이 입금 완료를 눌렀어요</span>
+                      </>
+                    )}
                   </span>
                   <b className="mono">{o.price != null ? formatWon(o.price) : "-"}</b>
                 </Link>

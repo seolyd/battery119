@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { answerInquiry, resetPinFromInquiry, type AdminHelpState } from "@/app/admin/inquiries/actions";
+import { answerInquiry, releaseAccountFromInquiry, type AdminHelpState } from "@/app/admin/inquiries/actions";
 
 function Msg({ s }: { s: AdminHelpState }) {
   if (s.error)
@@ -39,19 +39,21 @@ export function AnswerForm({ id }: { id: string }) {
   );
 }
 
-export function PinResetAction({ id, accountHasPhone }: { id: string; accountHasPhone: boolean }) {
-  const [state, action, pending] = useActionState<AdminHelpState, FormData>(resetPinFromInquiry.bind(null, id), {});
+/** 비밀번호를 잊은 고객: 가입 정보를 확인한 뒤 계정을 삭제해 다시 가입하게 한다 */
+export function ReleaseAccountAction({ id }: { id: string }) {
+  const [state, action, pending] = useActionState<AdminHelpState, FormData>(releaseAccountFromInquiry.bind(null, id), {});
   return (
     <form action={action} className="stack" style={{ gap: 6 }}>
-      {!accountHasPhone && (
+      <span className="small muted">계정을 삭제하면 고객이 같은 동·호수와 번호로 다시 가입할 수 있어요. 주문 기록은 남아요.</span>
+      {!state.ok && (
         <label className="check">
-          <input type="checkbox" name="verified" /> 계정에 번호가 없어요. 본인 확인을 마쳤고, 요청한 번호로 보낼게요
+          <input type="checkbox" name="confirm" /> 동·호수와 휴대폰 번호가 가입 정보와 맞는 걸 확인했어요
         </label>
       )}
       <Msg s={state} />
       {!state.ok && (
         <button className="btn sm" disabled={pending}>
-          {pending ? "보내는 중…" : "새 비밀번호 만들어 보내기"}
+          {pending ? "삭제하는 중…" : "계정 삭제하기"}
         </button>
       )}
     </form>

@@ -175,10 +175,13 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
   return {
     async getCustomer(id) {
       const r = must(await db.from("customers").select("*").eq("id", id).maybeSingle());
-      return r ? toCustomer(r) : null;
+      return r && !r.deleted_at ? toCustomer(r) : null;
     },
     async listCustomersByUnit(dong, ho) {
-      return must(await db.from("customers").select("*").eq("dong", dong).eq("ho", ho).order("created_at")).map(toCustomer);
+      // 삭제된 계정은 뺀다 (deleted_at 열은 0010 변경 후에 생긴다)
+      return (must(await db.from("customers").select("*").eq("dong", dong).eq("ho", ho).order("created_at")) as Row[])
+        .filter((r) => !r.deleted_at)
+        .map(toCustomer);
     },
     async createCustomer(input) {
       const res = await db.from("customers").insert(toRow(input)).select().single();
@@ -190,6 +193,13 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
       const res = await db.from("customers").update(toRow(patch)).eq("id", id).select().single();
       if (res.error?.code === "23505") throw new UnitTakenError();
       return toCustomer(must(res));
+    },
+    async releaseCustomer(id) {
+      const res = await db.from("customers").update({ deleted_at: new Date().toISOString(), door_code_enc: null }).eq("id", id);
+      if (res.error) {
+        if (/deleted_at/.test(res.error.message)) throw new Error("DB 변경(0010_customer_release.sql)을 먼저 실행해 주세요.");
+        throw new Error(res.error.message);
+      }
     },
     async listCustomers(ids) {
       if (!ids.length) return [];
@@ -251,6 +261,12 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
     },
     async listEvents(orderId) {
       return must(await db.from("order_events").select("*").eq("order_id", orderId).order("created_at")).map(toEvent);
+    },
+
+    async orderIdsWithNote(orderIds, note) {
+      if (!orderIds.length) return [];
+      const rows = must(await db.from("order_events").select("order_id").in("order_id", orderIds).eq("note", note)) as Row[];
+      return [...new Set(rows.map((r) => r.order_id as string))];
     },
 
     async saveInspection(ins) {

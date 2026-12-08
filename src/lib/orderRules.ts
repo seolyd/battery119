@@ -8,7 +8,7 @@ import {
   SYMPTOMS,
   USAGE_AGES,
 } from "@/lib/domain";
-import { isDeliveryDay, pickupDateFor, type DateStr } from "@/lib/schedule";
+import { isDeliveryDay, pickupDateOnPaid, type DateStr } from "@/lib/schedule";
 import type { NewOrder, OrderPatch } from "@/lib/store/types";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { KNIFE_CONDITIONS, KNIFE_MAX_QTY, knifeQuote, knifeSummary } from "@/lib/knife";
@@ -199,7 +199,7 @@ export function transitionPatch(
     }
     case "PAID":
       patch.paidAt = now.toISOString();
-      patch.pickupDate = pickupDateFor(now, closedDates);
+      patch.pickupDate = pickupDateOnPaid(order.pickupDate, now, closedDates);
       if (payload.depositorName?.trim()) patch.depositorName = payload.depositorName.trim();
       break;
     case "AT_PARTNER":

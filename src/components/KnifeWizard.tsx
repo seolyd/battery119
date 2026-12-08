@@ -17,13 +17,13 @@ const PACKAGING = {
   body: "칼날을 신문지나 두꺼운 종이로 여러 번 감싸 테이프로 고정한 뒤, 봉투나 박스에 담아 문 앞에 두세요. 날이 드러나게 포장해서 생긴 사고나 파손은 책임지지 않아요.",
 };
 
-export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profile: Profile }) {
+export function KnifeWizard({ pickupOptions, profile }: { pickupOptions: string[]; profile: Profile }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [qty, setQty] = useState<Record<string, number>>({});
   const [conditions, setConditions] = useState<string[]>([]);
   const [memo, setMemo] = useState("");
-  const [pickup, setPickup] = useState<PickupState>({ phone: profile.phone, doorCode: "", changeDoor: !profile.hasDoorCode, agree: false });
+  const [pickup, setPickup] = useState<PickupState>({ phone: profile.phone, doorCode: "", changeDoor: !profile.hasDoorCode, agree: false, pickupDate: pickupOptions[0] });
   const [error, setError] = useState<{ message: string; field?: RuleField } | null>(null);
   const [pending, start] = useTransition();
 
@@ -74,6 +74,7 @@ export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profi
         memo,
         phone: pickup.phone,
         doorCode: pickup.changeDoor ? pickup.doorCode : "",
+        pickupDate: pickup.pickupDate,
         packagingAgreed: pickup.agree,
       });
       if (res?.error) setError({ message: res.error, field: res.field });
@@ -177,7 +178,7 @@ export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profi
             profile={profile}
             state={pickup}
             onChange={(p) => setPickup((cur) => ({ ...cur, ...p }))}
-            pickupDate={pickupDate}
+            pickupOptions={pickupOptions}
             afterQuote={q.needsQuote}
             packaging={PACKAGING}
           />
@@ -244,7 +245,7 @@ export function KnifeWizard({ pickupDate, profile }: { pickupDate: string; profi
               </div>
               <div>
                 <span className="m">수거</span>
-                <span>{q.needsQuote ? "견적 확인 후" : `${formatDay(pickupDate)} ${VISIT_WINDOW}`}</span>
+                <span>{q.needsQuote ? "견적 확인 후" : `${formatDay(pickup.pickupDate)} ${VISIT_WINDOW}`}</span>
               </div>
               <div>
                 <span className="m">결제</span>

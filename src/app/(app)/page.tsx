@@ -7,7 +7,7 @@ import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
 import { ABOUT, BRAND, DISCLAIMER, HERO, SERVICES_INTRO } from "@/lib/marketing";
 import { KNIFE_DELIVERY_FEE, KNIFE_ITEMS, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
-import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
+import { formatDay, pickupChoices, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +81,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const catalog = toCatalog(models);
   const active = orders.filter((o) => isActive(o.status));
   const batteryFrom = catalog.length ? Math.min(...catalog.map(minPrice)) : 0;
-  const nextPickup = pickupDateFor(new Date(), closed);
+  const nextPickup = pickupChoices(new Date(), closed)[0];
 
   const trust = [
     { icon: ICON.battery, color: "#3fae5f", title: "국내산 배터리로 리필하고 6개월 보증해요", body: "같은 증상이 다시 생기면 무상으로 점검해요." },
@@ -182,8 +182,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               </li>
             ))}
           </ul>
+          <div className="about-notice">
+            {ABOUT.notice.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </div>
           <p className="hero3-note">
-            다음 수거 {formatDay(nextPickup)} {VISIT_WINDOW} · 18시 전 입금 시 당일 수거
+            가장 빠른 수거 {formatDay(nextPickup)} {VISIT_WINDOW} · 신청할 때 날짜를 골라요
           </p>
         </section>
 

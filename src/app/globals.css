@@ -667,3 +667,21 @@ h1, h2, h3, .h2 { letter-spacing: -0.025em; }
 .about2-no { grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
 .about2 b { font-size: 17px; font-weight: 800; }
 .about2 span:last-child { font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+/* 로고 옆 단지 이름 */
+.lockup-tag { margin-left: 2px; padding: 3px 8px; border-radius: 999px; background: var(--sunk); color: var(--fg); font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.lockup.compact .lockup-tag { font-size: 11.5px; }
+/* 이용 대상 안내 */
+.about-notice { width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; background: var(--sunk); text-align: left; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.about-notice span:first-child { color: var(--fg); font-weight: 700; }
+
+/* 수거 날짜 고르기 */
+.pick-days { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pick-days legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 6px; }
+.day-btn { min-height: 54px; border-radius: 14px; border: 2px solid transparent; background: var(--sunk); color: var(--fg); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.day-btn.on { background: var(--fg); color: var(--bg); }
+.day-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* 좋은 소식 알림 (예: 고객이 입금 완료를 누름) */
+.alert.ok { background: rgba(63, 174, 95, 0.12); }
+.alert.ok b { color: #2f8f4c; }

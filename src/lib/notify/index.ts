@@ -1,10 +1,11 @@
 import "server-only";
+import { bankAccount, bankNumber } from "@/lib/bank";
 import { CATEGORY_LABEL, formatWon, hasWarranty, kindWords, warrantyEnds, type Inquiry, type NotifyEvent, type Order } from "@/lib/domain";
 import { simpleMessage } from "@/lib/messages";
 import { phoneDigits } from "@/lib/phone";
 import { inquiryText, inquiryTopic } from "@/lib/inquiry";
 import { pushToAdmins, pushToCustomer } from "@/lib/push";
-import { formatDay, pickupDateFor, SAME_DAY_CUTOFF_HOUR, seoulToday } from "@/lib/schedule";
+import { formatDay, pickupDateOnPaid, SAME_DAY_CUTOFF_HOUR, seoulToday } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
 import { solapiConfig, solapiSend, type SolapiMessage } from "./solapi";
 import { render, TEMPLATES } from "./templates";
@@ -44,8 +45,8 @@ export function maskPhone(p: string): string {
 
 const unit = (dong: string, ho: string) => `${dong}동 ${ho}호`;
 
-function pickupGuide(now = new Date()): string {
-  const d = pickupDateFor(now);
+function pickupGuide(o: Order, now = new Date()): string {
+  const d = pickupDateOnPaid(o.pickupDate, now);
   const today = d === seoulToday(now);
   return today
     ? `${SAME_DAY_CUTOFF_HOUR}시 전에 입금이 확인되면 오늘(${formatDay(d)}) 저녁 7~10시에 수거해요.`
@@ -60,8 +61,8 @@ export function orderVars(o: Order, extra: Record<string, string> = {}, now = ne
     제품: `${o.brand} ${o.modelName}`.slice(0, 60),
     종류: CATEGORY_LABEL[o.category],
     금액: o.price != null ? formatWon(o.price) : "견적 후 안내",
-    계좌: o.price != null ? process.env.BANK_ACCOUNT || "앱에서 확인해 주세요" : "견적 후 안내",
-    수거안내: o.price != null ? pickupGuide(now) : `${kindWords(o.category).check} 확인한 뒤 견적을 알려 드릴게요.`,
+    계좌: o.price != null ? (bankNumber() ? bankAccount() : "앱에서 확인해 주세요") : "견적 후 안내",
+    수거안내: o.price != null ? pickupGuide(o, now) : `${kindWords(o.category).check} 확인한 뒤 견적을 알려 드릴게요.`,
     수거일: o.pickupDate ? formatDay(o.pickupDate) : "",
     배송일: o.deliveryDate ? formatDay(o.deliveryDate) : "",
     // 서울 날짜로 보여 준다

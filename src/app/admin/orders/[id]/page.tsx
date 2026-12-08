@@ -6,7 +6,7 @@ import { shortLink } from "@/lib/notify";
 import { kakaoChannelUrl } from "@/lib/kakao";
 import { smsDraft } from "@/lib/sms";
 import { StatusBadge, toSeoulDateTime } from "@/components/ui";
-import { ADMIN_TRANSITIONS, CATEGORY_LABEL, formatWon, STATUS_LABEL } from "@/lib/domain";
+import { ADMIN_TRANSITIONS, CATEGORY_LABEL, formatWon, STATUS_LABEL, PAYMENT_REPORT_NOTE } from "@/lib/domain";
 import { formatDay, nextDeliveryDate } from "@/lib/schedule";
 import { TEMPLATES } from "@/lib/notify/templates";
 import { getStore } from "@/lib/store";
@@ -46,6 +46,12 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
         </div>
         <StatusBadge status={order.status} kind={order.category} admin />
       </div>
+
+      {order.status === "PAYMENT_PENDING" && events.some((e) => e.note === PAYMENT_REPORT_NOTE) && (
+        <div className="alert ok">
+          <b>고객이 입금 완료를 눌렀어요.</b> 통장에서 입금을 확인한 뒤 아래에서 &lsquo;입금 확인&rsquo;으로 바꿔 주세요.
+        </div>
+      )}
 
       {sms && (
         <SmsCard

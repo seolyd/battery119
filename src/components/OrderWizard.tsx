@@ -17,12 +17,13 @@ const FIELD_STEP: Record<RuleField, number> = { model: 2, conditions: 3, pickup:
 export function OrderWizard({
   catalog,
   initialKind,
-  pickupDate,
+  pickupOptions,
   profile,
 }: {
   catalog: CatalogModel[];
   initialKind: Category | null;
-  pickupDate: string;
+  /** 고를 수 있는 수거일 5개 */
+  pickupOptions: string[];
   profile: Profile;
 }) {
   const router = useRouter();
@@ -43,6 +44,7 @@ export function OrderWizard({
   const [doorCode, setDoorCode] = useState("");
   const [changeDoor, setChangeDoor] = useState(!profile.hasDoorCode);
   const [agree, setAgree] = useState(false);
+  const [pickupDate, setPickupDate] = useState(pickupOptions[0]);
   const [bq, setBq] = useState("");
   const [mq, setMq] = useState("");
   const [error, setError] = useState<{ message: string; field?: RuleField } | null>(null);
@@ -82,7 +84,7 @@ export function OrderWizard({
   const canNext = (() => {
     if (step === 2) return !!custom && !!customModel.trim() && (custom !== "brand" || !!customBrand.trim());
     if (step === 3) return symptoms.length > 0 && (!model || !model.options.length || !!option);
-    if (step === 4) return pickupReady({ phone, doorCode, changeDoor, agree });
+    if (step === 4) return pickupReady({ phone, doorCode, changeDoor, agree, pickupDate });
     return true;
   })();
 
@@ -102,6 +104,7 @@ export function OrderWizard({
         memo,
         phone,
         doorCode: changeDoor ? doorCode : "",
+        pickupDate,
         packagingAgreed: agree,
       });
       if (res?.error) setError({ message: res.error, field: res.field });
@@ -161,7 +164,7 @@ export function OrderWizard({
                 </button>
               ))}
             </div>
-            <div className="info">파크리오 단지 안에서 수거하고 배송해요. 수거는 월~목, 배송은 월~토 {VISIT_WINDOW}에 해요.</div>
+            <div className="info">파크리오 단지 안에서 수거하고 배송해요. 수거는 월~금, 배송은 월~토 {VISIT_WINDOW}에 해요.</div>
           </>
         )}
 
@@ -354,14 +357,15 @@ export function OrderWizard({
         {step === 4 && (
           <PickupFields
             profile={profile}
-            state={{ phone, doorCode, changeDoor, agree }}
+            state={{ phone, doorCode, changeDoor, agree, pickupDate }}
             onChange={(p) => {
               if (p.phone !== undefined) setPhone(p.phone);
               if (p.doorCode !== undefined) setDoorCode(p.doorCode);
               if (p.changeDoor !== undefined) setChangeDoor(p.changeDoor);
               if (p.agree !== undefined) setAgree(p.agree);
+              if (p.pickupDate !== undefined) setPickupDate(p.pickupDate);
             }}
-            pickupDate={pickupDate}
+            pickupOptions={pickupOptions}
             afterQuote={!!custom}
             packaging={{
               title: "포장 안내를 확인했어요",

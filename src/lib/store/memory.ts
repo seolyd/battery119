@@ -16,6 +16,8 @@ interface Db {
   partners: Partner[];
   orders: Map<string, Order>;
   events: OrderEvent[];
+  /** 삭제된 계정 id */
+  released: Set<string>;
   inspections: Map<string, Inspection>;
   orderSeq: Map<string, number>;
   loginFailures: { ip: string; at: string }[];
@@ -43,6 +45,7 @@ export function createMemoryDb(): Db {
     ],
     orders: new Map(),
     events: [],
+    released: new Set(),
     inspections: new Map(),
     orderSeq: new Map(),
     loginFailures: [],
@@ -56,19 +59,20 @@ const clone = <T,>(v: T): T => structuredClone(v);
 const now = () => new Date().toISOString();
 
 export function createMemoryStore(db: Db = createMemoryDb()): Store {
+  const live = () => [...db.customers.values()].filter((x) => !db.released.has(x.id));
   return {
     async getCustomer(id) {
       const c = db.customers.get(id);
-      return c ? clone(c) : null;
+      return c && !db.released.has(id) ? clone(c) : null;
     },
     async listCustomersByUnit(dong, ho) {
-      return [...db.customers.values()]
+      return live()
         .filter((x) => x.dong === dong && x.ho === ho)
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .map(clone);
     },
     async createCustomer(input) {
-      const unit = [...db.customers.values()].filter((x) => x.dong === input.dong && x.ho === input.ho);
+      const unit = live().filter((x) => x.dong === input.dong && x.ho === input.ho);
       if (input.phone && unit.some((x) => x.phone && digits(x.phone) === digits(input.phone!))) throw new UnitTakenError();
       if (unit.length >= MAX_ACCOUNTS_PER_UNIT) throw new UnitFullError();
       const c: Customer = {
@@ -90,10 +94,16 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
     async updateCustomer(id, patch) {
       const c = db.customers.get(id);
       if (!c) throw new Error("고객 정보를 찾을 수 없어요.");
-      if (patch.phone && [...db.customers.values()].some((x) => x.id !== id && x.dong === c.dong && x.ho === c.ho && x.phone && digits(x.phone) === digits(patch.phone!)))
+      if (patch.phone && live().some((x) => x.id !== id && x.dong === c.dong && x.ho === c.ho && x.phone && digits(x.phone) === digits(patch.phone!)))
         throw new UnitTakenError();
       Object.assign(c, patch);
       return clone(c);
+    },
+    async releaseCustomer(id) {
+      const c = db.customers.get(id);
+      if (!c) throw new Error("고객 정보를 찾을 수 없어요.");
+      c.doorCodeEnc = null;
+      db.released.add(id);
     },
     async listCustomers(ids) {
       return ids.map((id) => db.customers.get(id)).filter((c): c is Customer => !!c).map(clone);
@@ -130,7 +140,7 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
         accessToken: newAccessToken(),
         depositorName: null,
         paidAt: null,
-        pickupDate: null,
+        pickupDate: input.pickupDate ?? null,
         deliveryDate: null,
         deliveredAt: null,
         refunded: false,
@@ -171,6 +181,10 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
     },
     async listEvents(orderId) {
       return clone(db.events.filter((e) => e.orderId === orderId));
+    },
+    async orderIdsWithNote(orderIds, note) {
+      const want = new Set(orderIds);
+      return [...new Set(db.events.filter((e) => want.has(e.orderId) && e.note === note).map((e) => e.orderId))];
     },
 
     async saveInspection(ins) {

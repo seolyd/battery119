@@ -43,7 +43,7 @@ export async function sendInquiry(_: HelpState, form: FormData): Promise<HelpSta
   });
   await notifyAdminInquiry(q);
   revalidatePath("/help");
-  return { ok: c.phone ? "문의를 보냈어요. 답변이 등록되면 알림톡으로 알려 드려요." : "문의를 보냈어요. 답변은 이 화면에서 확인해 주세요." };
+  return { ok: "문의를 보냈어요. 답변은 앱을 통해 알려 드려요. 문의하기 메뉴에서 확인할 수 있어요." };
 }
 
 /** 로그인 없이 보내는 비밀번호 재설정 요청. 계정이 있는지 여부는 알려 주지 않는다. */
@@ -74,8 +74,8 @@ export async function requestPinReset(_: HelpState, form: FormData): Promise<Hel
     dong,
     ho,
     phone: normalizePhone(phone),
-    body: memo || "로그인 비밀번호 재설정 요청",
+    body: memo || "비밀번호 분실 · 계정 삭제 요청",
   });
   await notifyAdminInquiry(q);
-  return { ok: "요청을 받았어요. 확인한 뒤 가입할 때 등록한 휴대폰 번호로 새 비밀번호를 알림톡으로 보내 드려요." };
+  return { ok: "요청을 받았어요. 가입 정보를 확인한 뒤 계정을 삭제해 드려요. 보통 하루 안에 처리되고, 그 뒤 로그인 화면의 '처음이에요'에서 다시 가입해 주세요." };
 }

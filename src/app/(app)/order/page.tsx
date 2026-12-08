@@ -8,7 +8,7 @@ import { minPrice, toCatalog } from "@/lib/catalog";
 import { formatWon } from "@/lib/domain";
 import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 import { SERVICES_INTRO } from "@/lib/marketing";
-import { pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
+import { pickupChoices, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -27,13 +27,13 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   // 저장된 공동현관 비밀번호는 화면으로 보내지 않고, 있는지만 알려 준다
   const profile = { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc, bank: bankAccount() };
 
-  if (kind === "knife") return <KnifeWizard pickupDate={pickupDateFor(new Date(), closed)} profile={profile} />;
+  if (kind === "knife") return <KnifeWizard pickupOptions={pickupChoices(new Date(), closed)} profile={profile} />;
 
   return (
     <OrderWizard
       catalog={toCatalog(models)}
       initialKind={kind === "cordless" || kind === "robot" ? kind : null}
-      pickupDate={pickupDateFor(new Date(), closed)}
+      pickupOptions={pickupChoices(new Date(), closed)}
       profile={profile}
     />
   );
@@ -72,7 +72,7 @@ async function ServicePicker() {
           </Link>
         </div>
         <div className="info">
-          파크리오 단지 안에서 수거하고 배송해요. 수거는 월~목, 배송은 월~토 {VISIT_WINDOW}에 해요. {SERVICES_INTRO.soonTitle}.
+          파크리오 단지 안에서 수거하고 배송해요. 수거는 월~금, 배송은 월~토 {VISIT_WINDOW}에 해요. {SERVICES_INTRO.soonTitle}.
         </div>
       </main>
     </>

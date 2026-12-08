@@ -10,7 +10,8 @@ export default function PinReset() {
       <AppBar title="비밀번호를 잊었어요" back="/login" />
       <main className="content">
         <p className="lead">
-          동·호수와 가입한 휴대폰 번호를 남겨 주세요. 확인한 뒤 <b>가입할 때 등록한 휴대폰 번호</b>로 새 비밀번호를 보내 드려요. 다른 번호로는 보내지 않아요.
+          비밀번호는 문자로 보내 드리지 않아요. 아래에 <b>가입 정보(동·호수, 가입한 휴대폰 번호)</b>를 보내 주시면 확인한 뒤 계정을 삭제해 드려요.
+          이후 같은 동·호수와 번호로 <b>다시 가입</b>하시면 돼요.
         </p>
         <PinResetForm />
       </main>

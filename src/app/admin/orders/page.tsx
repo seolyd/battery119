@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { StatusBadge, toSeoulDate } from "@/components/ui";
-import { formatWon, STATUS_LABEL, type OrderStatus } from "@/lib/domain";
+import { formatWon, PAYMENT_REPORT_NOTE, STATUS_LABEL, type OrderStatus } from "@/lib/domain";
 import { formatDay } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
 
@@ -17,7 +17,10 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   const { status = "open" } = await searchParams;
   const f = FILTERS.find((x) => x.key === status) ?? FILTERS[0];
   const statuses = f.key === "AT_PARTNER" ? (["PICKED_UP", "AT_PARTNER", "REPAIRING"] as OrderStatus[]) : f.statuses;
-  const orders = await getStore().listOrders({ statuses });
+  const store = getStore();
+  const orders = await store.listOrders({ statuses });
+  const pendingIds = orders.filter((o) => o.status === "PAYMENT_PENDING").map((o) => o.id);
+  const reported = new Set(await store.orderIdsWithNote(pendingIds, PAYMENT_REPORT_NOTE));
 
   return (
     <>
@@ -39,6 +42,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
               </b>
               <StatusBadge status={o.status} kind={o.category} admin />
             </div>
+            {reported.has(o.id) && <span className="badge ok" style={{ alignSelf: "flex-start" }}>고객이 입금 완료를 눌렀어요</span>}
             <div className="meta">
               <span>
                 {o.ho}호 · <span className="mono">{o.orderNo}</span>

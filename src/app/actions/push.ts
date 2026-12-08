@@ -2,6 +2,7 @@
 
 import { getSession, isAdmin } from "@/lib/auth";
 import { getStore } from "@/lib/store";
+import { pushToAdmins } from "@/lib/push";
 import { isAccessToken } from "@/lib/token";
 
 export interface PushSubInput {
@@ -44,4 +45,12 @@ export async function savePushSubscription(sub: PushSubInput, opts: { token?: st
     userAgent: opts.userAgent?.slice(0, 300) ?? null,
   });
   return { ok: true };
+}
+
+/** 운영자 기기로 시험 알림 (관리자만) */
+export async function sendTestPush(): Promise<{ ok: boolean; error?: string }> {
+  if (!(await isAdmin())) return { ok: false, error: "관리자만 보낼 수 있어요." };
+  const r = await pushToAdmins({ title: "생활케어 관리", body: "시험 알림이에요. 이 알림이 보이면 잘 되고 있어요.", url: "/admin" });
+  if (r.status === "sent") return { ok: true };
+  return { ok: false, error: `보내지 못했어요: ${r.detail}` };
 }
