@@ -33,6 +33,7 @@ export async function addMarketPost(formData: FormData) {
     price: meta?.price ?? null,
     place: meta?.place ?? null,
     imageUrl: meta?.imageUrl ?? null,
+    ...(meta?.status ? { status: meta.status } : {}),
   });
   done();
   redirect(meta?.title ? "/admin/market?added=1" : "/admin/market?added=manual");
@@ -63,6 +64,7 @@ export async function refreshMarketPost(id: string, url: string) {
   if (meta.imageUrl) patch.imageUrl = meta.imageUrl;
   if (meta.price !== null) patch.price = meta.price;
   if (meta.place) patch.place = meta.place;
+  if (meta.status) patch.status = meta.status;
   await getStore().updateMarketPost(id, patch);
   done();
   redirect(meta.title ? "/admin/market" : "/admin/market?error=fetch");

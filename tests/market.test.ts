@@ -19,25 +19,36 @@ describe("extractDaangnUrl", () => {
 });
 
 describe("parseDaangnHtml", () => {
-  it("og 태그에서 제목·사진·가격·동네를 읽는다", () => {
-    const html = `<html><head>
-      <meta property="og:title" content="스텐 접이식 빨래 건조대 | 당근 중고거래">
-      <meta property="og:description" content="잠실4동 · 3,000원 · 깨끗하게 썼어요">
-      <meta property="og:image" content="https://img.example.com/a.jpg?q=1&amp;s=2">
-    </head></html>`;
-    expect(parseDaangnHtml(html)).toEqual({
+  // 실제 당근 글 페이지(2026-12)에서 필요한 부분만 옮겼다
+  const page = `<html><head>
+    <meta property="og:title" content="스텐 접이식 빨래 건조대 | 3,000원 | 당근 중고거래"/>
+    <meta property="og:description" content="스테인리스 소재의 접이식 빨래 건조대예요. 공간 활용도가 높고 보관이 간편한 디자인이에요."/>
+    <meta property="og:image" content="https://img.kr.gcp-karroter.net/origin/article/202612/a.webp?f=webp&amp;q=95&amp;s=1200x630"/>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"스텐 접이식 빨래 건조대","offers":{"@type":"Offer","price":"3000.0","priceCurrency":"KRW","availability":"https://schema.org/InStock"}}</script>
+    </head><body><script>{"article":{"region":{"dbId":"429","name":"잠실4동","name1":"서울특별시"}},"near":[{"region":{"name":"가락1동"}}]}</script></body></html>`;
+
+  it("제목·사진·가격·동네·상태를 읽는다", () => {
+    expect(parseDaangnHtml(page)).toEqual({
       title: "스텐 접이식 빨래 건조대",
-      imageUrl: "https://img.example.com/a.jpg?q=1&s=2",
+      imageUrl: "https://img.kr.gcp-karroter.net/origin/article/202612/a.webp?f=webp&q=95&s=1200x630",
       price: 3000,
       place: "잠실4동",
+      status: "selling",
     });
   });
-  it("JSON-LD 가격을 먼저 쓰고, 나눔은 0원", () => {
-    expect(parseDaangnHtml(`<script type="application/ld+json">{"offers":{"price":"15000"}}</script>`).price).toBe(15000);
-    expect(parseDaangnHtml(`<meta name="description" content="풍납동 나눔해요">`).price).toBe(0);
+  it("상품 정보가 없으면 og:title 에서 가격·당근 꼬리를 뗀다", () => {
+    const r = parseDaangnHtml(`<meta property="og:title" content="시디즈 아이블 서울대 의자 | 50,000원 | 당근 중고거래">`);
+    expect(r.title).toBe("시디즈 아이블 서울대 의자");
+    expect(r.price).toBe(50000);
+    expect(r.place).toBeNull();
+  });
+  it("거래 완료·예약 상태", () => {
+    const ld = (a: string) => `<script type="application/ld+json">{"@type":"Product","name":"x","offers":{"price":"1","availability":"https://schema.org/${a}"}}</script>`;
+    expect(parseDaangnHtml(ld("SoldOut")).status).toBe("done");
+    expect(parseDaangnHtml(ld("LimitedAvailability")).status).toBe("reserved");
   });
   it("정보가 없으면 null", () => {
-    expect(parseDaangnHtml("<html></html>")).toEqual({ title: null, imageUrl: null, price: null, place: null });
+    expect(parseDaangnHtml("<html></html>")).toEqual({ title: null, imageUrl: null, price: null, place: null, status: null });
   });
 });
 

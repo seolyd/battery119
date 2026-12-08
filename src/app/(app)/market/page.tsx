@@ -32,6 +32,7 @@ async function fillMissing(posts: MarketPost[]): Promise<MarketPost[]> {
             imageUrl: p.imageUrl ?? meta.imageUrl,
             price: p.price ?? meta.price,
             place: p.place ?? meta.place,
+            ...(meta.status ? { status: meta.status } : {}),
           }),
         );
       } catch {
