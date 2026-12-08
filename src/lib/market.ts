@@ -83,30 +83,67 @@ function priceFrom(text: string | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function jsonLdPrice(html: string): number | null {
+/** 당근 글 페이지의 상품 정보(JSON-LD Product) */
+function jsonLdProduct(html: string): { name: string | null; price: number | null; availability: string | null } | null {
   for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
-    const p = /"price"\s*:\s*"?(\d+(?:\.\d+)?)"?/.exec(m[1]);
-    if (p) return Math.round(Number(p[1]));
+    let data: unknown;
+    try {
+      data = JSON.parse(m[1]);
+    } catch {
+      continue;
+    }
+    const items = Array.isArray(data) ? data : [data];
+    for (const it of items as Record<string, unknown>[]) {
+      if (!it || it["@type"] !== "Product") continue;
+      const offers = (Array.isArray(it.offers) ? it.offers[0] : it.offers) as Record<string, unknown> | undefined;
+      const price = offers?.price !== undefined ? Math.round(Number(offers.price)) : NaN;
+      return {
+        name: typeof it.name === "string" && it.name.trim() ? it.name.trim() : null,
+        price: Number.isFinite(price) ? price : null,
+        availability: typeof offers?.availability === "string" ? offers.availability : null,
+      };
+    }
   }
   return null;
 }
 
-/** 당근 글 페이지에서 제목·사진·가격·동네를 읽는다. 못 읽은 값은 null (관리자가 직접 고치면 된다) */
-export function parseDaangnHtml(html: string): { title: string | null; imageUrl: string | null; price: number | null; place: string | null } {
-  const rawTitle = metaContent(html, "og:title") ?? metaContent(html, "twitter:title") ?? (/<title>([^<]*)<\/title>/i.exec(html)?.[1] ? decode(/<title>([^<]*)<\/title>/i.exec(html)![1]) : null);
-  const title = rawTitle
-    ? rawTitle
-        .replace(/\s*[|·\-–]\s*당근.*$/, "")
-        .replace(/\s*\|\s*[^|]*중고거래.*$/, "")
-        .trim() || null
-    : null;
+/** schema.org 판매 상태 → 단지 당근 상태 */
+function statusFrom(availability: string | null): MarketStatus | null {
+  if (!availability) return null;
+  const a = availability.replace(/^https?:\/\/schema\.org\//, "");
+  if (a === "InStock" || a === "OnlineOnly" || a === "InStoreOnly") return "selling";
+  if (a === "LimitedAvailability" || a === "PreOrder" || a === "PreSale" || a === "BackOrder" || a === "Reserved") return "reserved";
+  if (a === "SoldOut" || a === "OutOfStock" || a === "Discontinued") return "done";
+  return null;
+}
+
+/** "스텐 접이식 빨래 건조대 | 3,000원 | 당근 중고거래" → "스텐 접이식 빨래 건조대" */
+function cleanTitle(raw: string): string | null {
+  const parts = raw.split(/\s+\|\s+/);
+  while (parts.length > 1 && /당근|중고거래|^[\d,]+\s*원$|^나눔/.test(parts[parts.length - 1])) parts.pop();
+  const t = parts.join(" | ").replace(/\s*[-–·]\s*당근.*$/, "").trim();
+  return t || null;
+}
+
+/** 당근 글 페이지에서 제목·사진·가격·동네·상태를 읽는다. 못 읽은 값은 null (관리자가 직접 고치면 된다) */
+export function parseDaangnHtml(html: string): {
+  title: string | null;
+  imageUrl: string | null;
+  price: number | null;
+  place: string | null;
+  status: MarketStatus | null;
+} {
+  const titleTag = /<title>([^<]*)<\/title>/i.exec(html)?.[1];
+  const rawTitle = metaContent(html, "og:title") ?? metaContent(html, "twitter:title") ?? (titleTag ? decode(titleTag) : null);
+  const product = jsonLdProduct(html);
+  const title = product?.name ?? (rawTitle ? cleanTitle(rawTitle) : null);
   const desc = metaContent(html, "og:description") ?? metaContent(html, "description");
   const image = metaContent(html, "og:image") ?? metaContent(html, "twitter:image");
   const imageUrl = image && /^https:\/\//.test(image) ? image : null;
-  const price = jsonLdPrice(html) ?? priceFrom(desc) ?? priceFrom(rawTitle);
-  // 설명 첫머리가 "풍납동 · ..." 또는 "송파구 잠실동 ..." 처럼 동네로 시작하는 경우가 많다
-  const place = desc ? (/([가-힣0-9]{1,10}(?:동|가|읍|면|리))(?=\s|·|,|$)/.exec(desc)?.[1] ?? null) : null;
-  return { title, imageUrl, price, place };
+  const price = product?.price ?? priceFrom(rawTitle) ?? priceFrom(desc);
+  // 글을 올린 동네: 페이지 데이터에서 맨 처음 나오는 region (예: {"dbId":"429","name":"잠실4동",...})
+  const region = /"region":\{"dbId":"?\d+"?,"name":"([^"]{1,20})"/.exec(html)?.[1] ?? null;
+  return { title, imageUrl, price, place: region, status: statusFrom(product?.availability ?? null) };
 }
 
 /** 서버에서 당근 글을 열어 정보를 읽는다. 실패하면 null */
