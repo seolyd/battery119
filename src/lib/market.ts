@@ -22,10 +22,27 @@ export interface MarketPost {
   status: MarketStatus;
   /** 숨기면 주민 화면에 안 보인다 */
   hidden: boolean;
+  /** 주민이 직접 올린 글이면 그 고객 ID, 관리자가 올렸으면 null */
+  customerId: string | null;
   createdAt: string;
 }
 
-export type NewMarketPost = Pick<MarketPost, "url"> & Partial<Pick<MarketPost, "title" | "price" | "place" | "imageUrl" | "status" | "hidden">>;
+export type NewMarketPost = Pick<MarketPost, "url"> &
+  Partial<Pick<MarketPost, "title" | "price" | "place" | "imageUrl" | "status" | "hidden" | "customerId">>;
+
+/** 한 사람이 하루에 올릴 수 있는 글 수 */
+export const MARKET_DAILY_LIMIT = 3;
+
+/** 사진 주소에서 사진 자체를 가리키는 부분 (같은 글을 다른 주소로 또 올렸는지 확인용) */
+export const imageKey = (url: string | null): string | null => {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.hostname + u.pathname;
+  } catch {
+    return null;
+  }
+};
 export type MarketPostPatch = Partial<Pick<MarketPost, "title" | "price" | "place" | "imageUrl" | "status" | "hidden">>;
 
 export const isMarketStatus = (v: unknown): v is MarketStatus => v === "selling" || v === "reserved" || v === "done";

@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { MarketSubmitForm } from "@/components/MarketForms";
 import { AppBar } from "@/components/ui";
+import { sessionCustomerId } from "@/lib/auth";
 import { formatWon } from "@/lib/domain";
 import { daangnThumb, fetchDaangnMeta, MARKET_STATUS_LABEL, needsRefresh, timeAgo, type MarketPost } from "@/lib/market";
 import { getStore } from "@/lib/store";
+import { deleteMyMarketPost } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +48,8 @@ async function fillMissing(posts: MarketPost[]): Promise<MarketPost[]> {
 }
 
 export default async function Market() {
-  const posts = await fillMissing(await getStore().listMarketPosts({ visibleOnly: true }));
+  const [list, me] = await Promise.all([getStore().listMarketPosts({ visibleOnly: true }), sessionCustomerId()]);
+  const posts = await fillMissing(list);
 
   return (
     <>
@@ -59,8 +63,19 @@ export default async function Market() {
           </h1>
         </section>
         <div className="mk-notice">
-          단지에 당근 게시물을 공유하실 분들은 문의사항을 통해 전달해 주시면 관리자 검수 후 반영해 드립니다.
-          <Link href="/help?topic=market">당근 게시물 공유하기 ›</Link>
+          <p>
+            당근에서 <b>[공유하기]</b> 버튼을 누르고 <b>링크를 복사</b>하여 그대로 올려 주세요.
+          </p>
+          <p className="mk-warn">
+            단지 내 게시물이 아닌 내용은 관리자에 의해 즉시 삭제될 수 있으며, 광고성 글이나 같은 글을 중복 게재하면 계정이 삭제될 수 있습니다.
+          </p>
+          {me ? (
+            <MarketSubmitForm />
+          ) : (
+            <Link href="/login?next=/market" className="btn">
+              로그인하고 내 당근 글 올리기
+            </Link>
+          )}
         </div>
 
         {posts.length === 0 ? (
@@ -89,6 +104,12 @@ export default async function Market() {
                     </span>
                   </span>
                 </a>
+                {me && p.customerId === me && (
+                  <form action={deleteMyMarketPost.bind(null, p.id)} className="mk-mine">
+                    <span className="small muted">내가 올린 글</span>
+                    <button className="btn sm ghost">내리기</button>
+                  </form>
+                )}
               </li>
             ))}
           </ul>
