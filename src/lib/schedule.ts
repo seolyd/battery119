@@ -1,9 +1,12 @@
 // 수거·배송 일정 규칙. 서버가 어느 시간대에 있든 서울 시간으로 계산한다.
 //
-// - 수거: 월~목 19~22시. 18시 전에 입금이 확인되면 그날, 아니면 다음 수거일.
+// - 수거: 월~금 19~22시. 신청할 때 고객이 날짜를 고른다.
+//   낮 12시 전이면 오늘부터, 12시가 지나면 내일부터 수거일 5개 중에서 고른다.
 // - 배송: 월~토 19~22시.
 
-export const PICKUP_DAYS = [1, 2, 3, 4]; // 월~목
+export const PICKUP_DAYS = [1, 2, 3, 4, 5]; // 월~금
+export const PICKUP_CHOICE_CUTOFF_HOUR = 12;
+export const PICKUP_CHOICE_COUNT = 5;
 export const DELIVERY_DAYS = [1, 2, 3, 4, 5, 6]; // 월~토
 export const SAME_DAY_CUTOFF_HOUR = 18;
 export const VISIT_WINDOW = "19~22시";
@@ -66,6 +69,26 @@ export function pickupDateFor(confirmedAt: Date = new Date(), closedDates: DateS
   const closed = new Set(closedDates);
   const sameDay = now.hour < SAME_DAY_CUTOFF_HOUR;
   return nextOpenDay(now.date, PICKUP_DAYS, closed, sameDay);
+}
+
+/** 신청할 때 고를 수 있는 수거일 5개. 낮 12시 전이면 오늘부터, 지나면 내일부터 */
+export function pickupChoices(now: Date = new Date(), closedDates: DateStr[] = []): DateStr[] {
+  const n = seoulNow(now);
+  const closed = new Set(closedDates);
+  const out: DateStr[] = [];
+  let d = nextOpenDay(n.date, PICKUP_DAYS, closed, n.hour < PICKUP_CHOICE_CUTOFF_HOUR);
+  while (out.length < PICKUP_CHOICE_COUNT) {
+    out.push(d);
+    d = nextOpenDay(d, PICKUP_DAYS, closed, false);
+  }
+  return out;
+}
+
+/** 입금이 확인됐을 때의 수거일. 고객이 고른 날이 아직 지나지 않았으면 그날, 지났으면 가장 빠른 수거일 */
+export function pickupDateOnPaid(chosen: DateStr | null, paidAt: Date = new Date(), closedDates: DateStr[] = []): DateStr {
+  const n = seoulNow(paidAt);
+  if (chosen && (chosen > n.date || (chosen === n.date && n.hour < SAME_DAY_CUTOFF_HOUR))) return chosen;
+  return pickupDateFor(paidAt, closedDates);
 }
 
 export function isPickupDay(date: DateStr, closedDates: DateStr[] = []): boolean {

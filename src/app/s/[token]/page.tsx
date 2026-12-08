@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { bankAccount, bankNumber } from "@/lib/bank";
 import { notFound } from "next/navigation";
 import { BrandLockup } from "@/components/BrandMark";
 import { AskForm, CopyButton, KakaoConnect } from "@/components/EasyParts";
@@ -39,7 +40,7 @@ export default async function EasyOrder({ params }: { params: Promise<{ token: s
   const chatUrl = kakaoChatUrl();
   const mine = inquiries.filter((q) => q.orderId === order.id);
   const s = easyStatus(order, new Date(), closed);
-  const bank = process.env.BANK_ACCOUNT || "";
+  const bank = bankNumber() ? bankAccount() : "";
 
   return (
     <div className="shell easy">
@@ -64,7 +65,7 @@ export default async function EasyOrder({ params }: { params: Promise<{ token: s
             </b>
             <span className="easy-label">보내실 돈</span>
             <b className="easy-amount">{formatWon(order.price)}</b>
-            <CopyButton text={bank} label="계좌번호 복사하기" />
+            <CopyButton text={bankNumber()} label="계좌번호 복사하기" />
           </section>
         )}
 

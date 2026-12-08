@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AppBar, CustomerTimeline, StatusBadge, toSeoulDate } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { CATEGORY_LABEL, CUSTOMER_CANCELABLE, formatWon, hasWarranty, PAYMENT_REPORT_NOTE, inWarranty, kindWords, warrantyEnds } from "@/lib/domain";
-import { formatDay, pickupDateFor, VISIT_WINDOW } from "@/lib/schedule";
+import { formatDay, pickupDateOnPaid, VISIT_WINDOW } from "@/lib/schedule";
 import { PushOptIn } from "@/components/PushOptIn";
 import { pushKeys } from "@/lib/push";
 import { bankAccount } from "@/lib/bank";
@@ -47,7 +47,7 @@ export default async function OrderDetail({
             <span className="small muted">
               {order.status === "REQUESTED"
                 ? `${kindWords(order.category).check} 확인하고 견적을 알려 드릴게요. 견적이 나오면 이 화면에 입금 안내가 보여요.`
-                : `아래 계좌로 입금해 주세요. 지금 입금하시면 ${formatDay(pickupDateFor(new Date(), closed))} ${VISIT_WINDOW}에 수거해요.`}
+                : `아래 계좌로 입금해 주세요. ${formatDay(pickupDateOnPaid(order.pickupDate, new Date(), closed))} ${VISIT_WINDOW}에 가지러 가요.`}
             </span>
           </div>
         )}

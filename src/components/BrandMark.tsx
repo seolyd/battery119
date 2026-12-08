@@ -15,6 +15,7 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
         <span className="w">우리단지</span>
         <span className="s">생활케어</span>
       </span>
+      <span className="lockup-tag">파크리오</span>
     </span>
   );
 }

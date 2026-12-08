@@ -14,7 +14,7 @@ import type {
 export type NewOrder = Omit<
   Order,
   "id" | "orderNo" | "accessToken" | "createdAt" | "updatedAt" | "paidAt" | "pickupDate" | "deliveryDate" | "deliveredAt" | "refunded" | "depositorName" | "partnerId"
-> & { partnerId?: string | null };
+> & { partnerId?: string | null; /** 고객이 고른 수거일 */ pickupDate?: string | null };
 
 export type OrderPatch = Partial<
   Pick<
@@ -73,6 +73,8 @@ export interface Store {
   /** 같은 동·호수·번호가 있으면 UnitTakenError, 세대 인원이 다 찼으면 UnitFullError */
   createCustomer(input: NewCustomer): Promise<Customer>;
   updateCustomer(id: string, patch: CustomerPatch): Promise<Customer>;
+  /** 계정 삭제 (비밀번호를 잊은 고객이 다시 가입할 수 있게). 주문 기록은 남기고 로그인만 막는다 */
+  releaseCustomer(id: string): Promise<void>;
   listCustomers(ids: string[]): Promise<Customer[]>;
 
   listModels(opts?: { activeOnly?: boolean }): Promise<Model[]>;
@@ -90,6 +92,8 @@ export interface Store {
 
   addEvent(ev: Omit<OrderEvent, "id" | "createdAt">): Promise<OrderEvent>;
   listEvents(orderId: string): Promise<OrderEvent[]>;
+  /** 주어진 주문들 가운데 이 메모가 남은 주문 id (예: 고객이 입금 완료를 누른 주문) */
+  orderIdsWithNote(orderIds: string[], note: string): Promise<string[]>;
 
   saveInspection(ins: Omit<Inspection, "createdAt">): Promise<Inspection>;
   getInspection(orderId: string): Promise<Inspection | null>;

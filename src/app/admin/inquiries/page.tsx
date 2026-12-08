@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AnswerForm, PinResetAction } from "@/components/AdminInquiryForms";
+import { AnswerForm, ReleaseAccountAction } from "@/components/AdminInquiryForms";
 import { toSeoulDateTime } from "@/components/ui";
 import { findAccountForReset } from "@/lib/accounts";
 import { phoneDigits } from "@/lib/phone";
@@ -41,7 +41,7 @@ export default async function AdminInquiries({ searchParams }: { searchParams: P
             <section key={q.id} className="panel">
               <h2>
                 <span>
-                  {q.dong}동 {q.ho}호 · {q.kind === "pin_reset" ? "비밀번호 재설정" : "문의"}
+                  {q.dong}동 {q.ho}호 · {q.kind === "pin_reset" ? "비밀번호 분실 (계정 삭제 요청)" : "문의"}
                 </span>
                 <span className={`badge ${q.status === "answered" ? "ok" : "warn"}`}>{q.status === "answered" ? "답변 완료" : "대기"}</span>
               </h2>
@@ -82,7 +82,7 @@ export default async function AdminInquiries({ searchParams }: { searchParams: P
                   </div>
                 ) : q.kind === "pin_reset" ? (
                   account ? (
-                    <PinResetAction id={q.id} accountHasPhone={!!account.phone} />
+                    <ReleaseAccountAction id={q.id} />
                   ) : (
                     <AnswerForm id={q.id} />
                   )

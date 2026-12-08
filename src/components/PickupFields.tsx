@@ -17,10 +17,12 @@ export interface PickupState {
   doorCode: string;
   changeDoor: boolean;
   agree: boolean;
+  /** 고른 수거일 */
+  pickupDate: string;
 }
 
 export function pickupReady(s: PickupState): boolean {
-  return isValidPhone(s.phone) && (!s.changeDoor || s.doorCode.trim().length > 0) && s.agree;
+  return isValidPhone(s.phone) && (!s.changeDoor || s.doorCode.trim().length > 0) && s.agree && !!s.pickupDate;
 }
 
 /** 수거 정보 단계 (배터리·칼 신청 공통) */
@@ -28,20 +30,21 @@ export function PickupFields({
   profile,
   state,
   onChange,
-  pickupDate,
+  pickupOptions,
   afterQuote,
   packaging,
 }: {
   profile: Profile;
   state: PickupState;
   onChange: (patch: Partial<PickupState>) => void;
-  pickupDate: string;
+  /** 고를 수 있는 수거일 5개 */
+  pickupOptions: string[];
   /** 견적을 먼저 받아야 하는 신청이면 수거일을 미리 말하지 않는다 */
   afterQuote: boolean;
   /** 포장 안내 문장 */
   packaging: { title: string; body: string };
 }) {
-  const { phone, doorCode, changeDoor, agree } = state;
+  const { phone, doorCode, changeDoor, agree, pickupDate } = state;
   return (
     <>
       <h1 className="h2">수거 정보를 알려 주세요</h1>
@@ -76,14 +79,35 @@ export function PickupFields({
         {phone.trim() && !isValidPhone(phone) && <span className="small" style={{ color: "var(--danger)" }}>휴대폰 번호 10~11자리를 적어 주세요.</span>}
         <span className="small">입금 안내, 수거·배송 일정을 알려 드릴 때 써요. 다른 곳에 보이지 않아요.</span>
       </label>
-      <div className="card accent">
-        <div className="row">
-          <b>수거 예정</b>
-          <span className="badge">{afterQuote ? "견적 확인 후" : "입금 후"}</span>
+      {afterQuote ? (
+        <div className="card accent">
+          <div className="row">
+            <b>수거 날짜</b>
+            <span className="badge">견적 확인 후</span>
+          </div>
+          <span>견적을 확인하고 입금하면 수거일을 알려 드려요</span>
         </div>
-        <span>{afterQuote ? "견적을 확인하고 입금하면 수거일을 알려 드려요" : `${formatDay(pickupDate)} ${VISIT_WINDOW}`}</span>
-        <span className="small muted">18시 전에 입금이 확인되면 그날 수거해요. 18시가 지나면 다음 수거일(월~목)에 가요.</span>
-      </div>
+      ) : (
+        <fieldset className="field pick-days">
+          <legend>수거 날짜를 골라 주세요</legend>
+          <div className="day-grid">
+            {pickupOptions.map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`day-btn${d === pickupDate ? " on" : ""}`}
+                aria-pressed={d === pickupDate}
+                onClick={() => onChange({ pickupDate: d })}
+              >
+                {formatDay(d)}
+              </button>
+            ))}
+          </div>
+          <span className="small">
+            고른 날 저녁 {VISIT_WINDOW}에 가지러 가요. 수거는 월~금에 해요. 낮 12시가 지나면 다음 날부터 고를 수 있어요.
+          </span>
+        </fieldset>
+      )}
       <label className="agree">
         <input type="checkbox" checked={agree} onChange={(e) => onChange({ agree: e.target.checked })} />
         <span>

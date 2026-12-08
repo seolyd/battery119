@@ -2,7 +2,7 @@
 // 지금 무슨 일인지 한 문장, 고객이 할 일 한 문장. 전문 용어(품질검사, 협력업체 등)는 쓰지 않는다.
 
 import { formatWon, hasWarranty, kindWords, type Order, type OrderKind, warrantyEnds } from "@/lib/domain";
-import { formatDay, pickupDateFor } from "@/lib/schedule";
+import { formatDay, pickupDateOnPaid } from "@/lib/schedule";
 
 export interface EasyStatus {
   /** 큰 글씨 한 문장 */
@@ -31,7 +31,7 @@ export function easyStatus(o: Order, now = new Date(), closed: string[] = []): E
     case "PAYMENT_PENDING":
       return {
         headline: `${o.price != null ? formatWon(o.price) : ""} 입금을 기다리고 있어요`,
-        todo: `아래 계좌로 보내 주시면 ${formatDay(pickupDateFor(now, closed))} 저녁 7~10시에 가지러 가요.`,
+        todo: `아래 계좌로 보내 주시면 ${formatDay(pickupDateOnPaid(o.pickupDate, now, closed))} 저녁 7~10시에 가지러 가요.`,
         step: 0,
         tone: "action",
       };

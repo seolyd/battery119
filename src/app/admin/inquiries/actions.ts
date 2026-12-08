@@ -61,3 +61,27 @@ export async function resetPinFromInquiry(id: string, _: AdminHelpState, form: F
   if (status === "sent") return { ok: `새 비밀번호를 ${maskPhone(to)}로 보냈어요.` };
   return { ok: `알림톡을 보내지 못했어요. 아래 비밀번호를 ${maskPhone(to)} 고객에게 직접 알려 주세요.`, pin };
 }
+
+/**
+ * 비밀번호를 잊은 고객의 계정을 삭제한다 (문자로 새 비밀번호를 보낼 수 없어서).
+ * 주문 기록은 남고, 고객은 같은 동·호수와 번호로 다시 가입할 수 있다.
+ */
+export async function releaseAccountFromInquiry(id: string, _: AdminHelpState, form: FormData): Promise<AdminHelpState> {
+  await requireAdmin();
+  if (form.get("confirm") !== "on") return { error: "가입 정보를 확인했다고 체크한 뒤 눌러 주세요." };
+  const store = getStore();
+  const q = await store.getInquiry(id);
+  if (!q || q.kind !== "pin_reset") return { error: "비밀번호 재설정 요청이 아니에요." };
+  const account = await findAccountForReset(store, q.dong, q.ho, q.phone);
+  if (!account) return { error: "이 동·호수와 번호로 가입한 계정이 없어요. 이미 삭제됐거나 가입하지 않은 분이에요." };
+  const active = (await store.listOrdersByCustomer(account.id)).filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELED");
+  try {
+    await store.releaseCustomer(account.id);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "삭제하지 못했어요." };
+  }
+  await store.answerInquiry(q.id, "가입 정보를 확인하고 계정을 삭제했어요. 같은 동·호수와 휴대폰 번호로 다시 가입해 주세요.");
+  return {
+    ok: `계정을 삭제했어요. 고객이 다시 가입할 수 있어요.${active.length ? ` 진행 중인 주문 ${active.length}건은 그대로 진행되지만, 고객의 새 계정에서는 보이지 않아요.` : ""}`,
+  };
+}
