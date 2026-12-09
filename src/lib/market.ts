@@ -24,11 +24,18 @@ export interface MarketPost {
   hidden: boolean;
   /** 주민이 직접 올린 글이면 그 고객 ID, 관리자가 올렸으면 null */
   customerId: string | null;
+  /** 단지 당근에 올린 시각 */
   createdAt: string;
+  /** 당근에 실제로 글을 올린 시각. 아직 못 읽었으면 null */
+  postedAt: string | null;
+  /** 관리자가 [당근에서 상태 확인]으로 마지막에 확인한 시각 */
+  checkedAt: string | null;
+  /** 당근에서 글이 지워졌다 (확인할 때 페이지가 없었다) */
+  gone: boolean;
 }
 
 export type NewMarketPost = Pick<MarketPost, "url"> &
-  Partial<Pick<MarketPost, "title" | "price" | "place" | "imageUrl" | "status" | "hidden" | "customerId">>;
+  Partial<Pick<MarketPost, "title" | "price" | "place" | "imageUrl" | "status" | "hidden" | "customerId" | "postedAt">>;
 
 /** 한 사람이 하루에 올릴 수 있는 글 수 */
 export const MARKET_DAILY_LIMIT = 3;
@@ -43,7 +50,9 @@ export const imageKey = (url: string | null): string | null => {
     return null;
   }
 };
-export type MarketPostPatch = Partial<Pick<MarketPost, "title" | "price" | "place" | "imageUrl" | "status" | "hidden">>;
+export type MarketPostPatch = Partial<
+  Pick<MarketPost, "title" | "price" | "place" | "imageUrl" | "status" | "hidden" | "postedAt" | "checkedAt" | "gone">
+>;
 
 export const isMarketStatus = (v: unknown): v is MarketStatus => v === "selling" || v === "reserved" || v === "done";
 
@@ -152,6 +161,29 @@ function statusFrom(availability: string | null): MarketStatus | null {
   return null;
 }
 
+/** 당근 페이지 데이터의 상품 상태: Ongoing(판매중) · Reserved(예약중) · Closed(거래완료) */
+function productStatus(raw: string | undefined): MarketStatus | null {
+  if (!raw) return null;
+  const a = raw.toLowerCase();
+  if (a === "ongoing" || a === "onsale" || a === "selling") return "selling";
+  if (a === "reserved") return "reserved";
+  if (a === "closed" || a === "completed" || a === "soldout" || a === "done" || a === "traded") return "done";
+  return null;
+}
+
+/** 페이지 데이터에서 이 글의 상품 부분 ("product":{"id":"/kr/buy-sell/...) 의 상태와 올린 시각 */
+function productData(html: string): { status: MarketStatus | null; postedAt: string | null } {
+  const i = html.indexOf('"product":{"id":"/kr/buy-sell/');
+  if (i < 0) return { status: null, postedAt: null };
+  const seg = html.slice(i, i + 30_000);
+  const created = /"createdAt":"([^"]{10,40})"/.exec(seg)?.[1];
+  const t = created ? new Date(created) : null;
+  return {
+    status: productStatus(/"status":"(\w{1,20})"/.exec(seg)?.[1]),
+    postedAt: t && !Number.isNaN(t.getTime()) ? t.toISOString() : null,
+  };
+}
+
 /** "스텐 접이식 빨래 건조대 | 3,000원 | 당근 중고거래" → "스텐 접이식 빨래 건조대" */
 function cleanTitle(raw: string): string | null {
   const parts = raw.split(/\s+\|\s+/);
@@ -167,6 +199,7 @@ export function parseDaangnHtml(html: string): {
   price: number | null;
   place: string | null;
   status: MarketStatus | null;
+  postedAt: string | null;
 } {
   const titleTag = /<title>([^<]*)<\/title>/i.exec(html)?.[1];
   const rawTitle = metaContent(html, "og:title") ?? metaContent(html, "twitter:title") ?? (titleTag ? decode(titleTag) : null);
@@ -178,16 +211,42 @@ export function parseDaangnHtml(html: string): {
   const price = product?.price ?? priceFrom(rawTitle) ?? priceFrom(desc);
   // 글을 올린 동네: 페이지 데이터에서 맨 처음 나오는 region (예: {"dbId":"429","name":"잠실4동",...})
   const region = /"region":\{"dbId":"?\d+"?,"name":"([^"]{1,20})"/.exec(html)?.[1] ?? null;
-  return { title, imageUrl, price, place: region, status: statusFrom(product?.availability ?? null) };
+  const data = productData(html);
+  // 예약중도 JSON-LD 에서는 OutOfStock 으로 나와서, 페이지 데이터의 상태를 먼저 쓴다
+  const status = data.status ?? statusFrom(product?.availability ?? null);
+  return { title, imageUrl, price, place: region, status, postedAt: data.postedAt };
 }
 
-/** 예전 방식으로 읽어서 제목에 "| 50,000원"이 붙은 글. 다시 읽어서 고친다 */
-export function needsRefresh(p: Pick<MarketPost, "title">): boolean {
-  return !p.title || /\s\|\s*([\d,]+\s*원|나눔)/.test(p.title);
+/** 제목이 비었거나, 예전 방식으로 읽어서 제목에 "| 50,000원"이 붙었거나, 당근에 올린 날짜를 아직 모르는 글. 다시 읽어서 채운다 */
+export function needsRefresh(p: Pick<MarketPost, "title"> & Partial<Pick<MarketPost, "postedAt">>): boolean {
+  return !p.title || /\s\|\s*([\d,]+\s*원|나눔)/.test(p.title) || p.postedAt === null;
 }
+
+export type DaangnMeta = ReturnType<typeof parseDaangnHtml>;
+
+/** 당근에서 읽은 값으로 고칠 내용 (못 읽은 값은 그대로 둔다) */
+export function metaPatch(meta: DaangnMeta): MarketPostPatch {
+  const patch: MarketPostPatch = { gone: false };
+  if (meta.title) patch.title = meta.title;
+  if (meta.imageUrl) patch.imageUrl = meta.imageUrl;
+  if (meta.price !== null) patch.price = meta.price;
+  if (meta.place) patch.place = meta.place;
+  if (meta.status) patch.status = meta.status;
+  if (meta.postedAt) patch.postedAt = meta.postedAt;
+  return patch;
+}
+
+/** 목록 순서와 화면에 보이는 시각: 당근에 올린 시각, 모르면 단지 당근에 올린 시각 */
+export const postedTime = (p: Pick<MarketPost, "postedAt" | "createdAt">) => p.postedAt ?? p.createdAt;
 
 /** 서버에서 당근 글을 열어 정보를 읽는다. 실패하면 null */
-export async function fetchDaangnMeta(url: string): Promise<ReturnType<typeof parseDaangnHtml> | null> {
+export async function fetchDaangnMeta(url: string): Promise<DaangnMeta | null> {
+  const r = await checkDaangn(url);
+  return r === "gone" ? null : r;
+}
+
+/** 당근 글 확인. 글이 지워졌으면(404·410) "gone", 읽지 못했으면 null */
+export async function checkDaangn(url: string): Promise<DaangnMeta | "gone" | null> {
   if (!extractDaangnUrl(url)) return null;
   try {
     const res = await fetch(url, {
@@ -196,6 +255,7 @@ export async function fetchDaangnMeta(url: string): Promise<ReturnType<typeof pa
       signal: AbortSignal.timeout(6000),
       cache: "no-store",
     });
+    if (res.status === 404 || res.status === 410) return "gone";
     if (!res.ok) return null;
     const html = (await res.text()).slice(0, 600_000);
     return parseDaangnHtml(html);

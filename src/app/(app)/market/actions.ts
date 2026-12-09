@@ -36,11 +36,12 @@ export async function submitMarketPost(_: MarketFormState, form: FormData): Prom
     place: meta.place,
     imageUrl: meta.imageUrl,
     customerId: session.userId,
+    postedAt: meta.postedAt,
     ...(meta.status ? { status: meta.status } : {}),
   });
   revalidatePath("/market");
   revalidatePath("/admin/market");
-  return { ok: "올렸어요! 목록 맨 위에서 확인할 수 있어요." };
+  return { ok: "올렸어요! 아래 목록에서 확인할 수 있어요." };
 }
 
 /** 내가 올린 글 지우기 */

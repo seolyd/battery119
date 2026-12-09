@@ -34,6 +34,7 @@ describe("parseDaangnHtml", () => {
       price: 3000,
       place: "잠실4동",
       status: "selling",
+      postedAt: null,
     });
   });
   it("상품 정보가 없으면 og:title 에서 가격·당근 꼬리를 뗀다", () => {
@@ -47,8 +48,18 @@ describe("parseDaangnHtml", () => {
     expect(parseDaangnHtml(ld("SoldOut")).status).toBe("done");
     expect(parseDaangnHtml(ld("LimitedAvailability")).status).toBe("reserved");
   });
+  it("페이지 데이터의 상태(예약중)와 당근에 올린 시각을 읽는다", () => {
+    // 예약중인데 JSON-LD 는 OutOfStock 으로 나온다 (실제 당근 페이지)
+    const html = `<script type="application/ld+json">{"@type":"Product","name":"x","offers":{"price":"3000.0","availability":"https://schema.org/OutOfStock"}}</script>
+      <script>{"product":{"id":"/kr/buy-sell/x-kjx1275bews6/","dbId":"1307633587","title":"x","content":"\\"status\\":\\"Closed\\"","price":"3000.0","status":"Reserved","createdAt":"2026-12-08T21:04:23.747+09:00","boostedAt":"2026-12-08T21:04:23.738+09:00"},"others":[{"status":"Ongoing","createdAt":"2026-07-13T09:52:02.502+09:00"}]}</script>`;
+    const r = parseDaangnHtml(html);
+    expect(r.status).toBe("reserved");
+    expect(r.postedAt).toBe("2026-12-08T12:04:23.747Z");
+    expect(parseDaangnHtml(html.replace('"Reserved"', '"Ongoing"')).status).toBe("selling");
+    expect(parseDaangnHtml(html.replace('"Reserved"', '"Closed"')).status).toBe("done");
+  });
   it("정보가 없으면 null", () => {
-    expect(parseDaangnHtml("<html></html>")).toEqual({ title: null, imageUrl: null, price: null, place: null, status: null });
+    expect(parseDaangnHtml("<html></html>")).toEqual({ title: null, imageUrl: null, price: null, place: null, status: null, postedAt: null });
   });
 });
 
@@ -91,5 +102,9 @@ describe("needsRefresh", () => {
     expect(needsRefresh({ title: "" })).toBe(true);
     expect(needsRefresh({ title: "시디즈 아이블 서울대 의자 | 50,000원" })).toBe(true);
     expect(needsRefresh({ title: "시디즈 아이블 서울대 의자" })).toBe(false);
+    expect(needsRefresh({ title: "시디즈 아이블 서울대 의자", postedAt: "2026-12-08T12:04:23.747Z" })).toBe(false);
+  });
+  it("당근에 올린 날짜를 모르면 다시 읽는다", () => {
+    expect(needsRefresh({ title: "시디즈 아이블 서울대 의자", postedAt: null })).toBe(true);
   });
 });

@@ -34,7 +34,21 @@ const toMarketPost = (r: Row): MarketPost => ({
   hidden: !!r.hidden,
   customerId: (r.customer_id as string) ?? null,
   createdAt: r.created_at as string,
+  postedAt: (r.posted_at as string) ?? null,
+  checkedAt: (r.checked_at as string) ?? null,
+  gone: !!r.gone,
 });
+
+/** 0013(당근 날짜·상태 확인) SQL 을 아직 안 돌렸으면 새 칸을 빼고 다시 저장한다 */
+const MARKET_0013 = ["posted_at", "checked_at", "gone"];
+async function withoutNew0013(row: Row, run: (row: Row) => PromiseLike<{ data: unknown; error: { message: string } | null }>) {
+  const res = await run(row);
+  if (res.error && MARKET_0013.some((c) => res.error!.message.includes(c))) {
+    const rest = Object.fromEntries(Object.entries(row).filter(([k]) => !MARKET_0013.includes(k)));
+    if (Object.keys(rest).length) return must(await run(rest));
+  }
+  return must(res);
+}
 
 const toModel = (r: Row): Model => ({
   id: r.id as string,
@@ -361,10 +375,10 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
       return must(await (opts?.visibleOnly ? q.eq("hidden", false) : q)).map(toMarketPost);
     },
     async createMarketPost(input) {
-      return toMarketPost(must(await db.from("market_posts").insert(toRow(input)).select().single()));
+      return toMarketPost(await withoutNew0013(toRow(input), (row) => db.from("market_posts").insert(row).select().single()));
     },
     async updateMarketPost(id, patch) {
-      return toMarketPost(must(await db.from("market_posts").update(toRow(patch)).eq("id", id).select().single()));
+      return toMarketPost(await withoutNew0013(toRow(patch), (row) => db.from("market_posts").update(row).eq("id", id).select().single()));
     },
     async deleteMarketPost(id) {
       must(await db.from("market_posts").delete().eq("id", id));
