@@ -41,6 +41,9 @@ export async function GET() {
         const r12 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
           .from("market_posts").select("customer_id").limit(1);
         if (r12.error) problems.push(`단지 당근 직접 올리기 DB 변경(0012) 실행 필요: ${r12.error.message}`);
+        const r13 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+          .from("market_posts").select("posted_at, checked_at, gone").limit(1);
+        if (r13.error) problems.push(`단지 당근 날짜·상태 확인 DB 변경(0013) 실행 필요: ${r13.error.message}`);
       }
     } catch (e) {
       problems.push(`DB 점검 실패: ${short(e)}`);

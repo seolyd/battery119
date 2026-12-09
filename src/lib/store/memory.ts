@@ -60,7 +60,7 @@ export function createMemoryDb(): Db {
         { url: "https://www.daangn.com/articles/1300683031", title: "당근 게시글 2 (데모)", price: 3000, place: "잠실동", status: "reserved" as const, ago: 300 },
       ].map(({ ago, ...p }, i): [string, MarketPost] => {
         const id = `demo-market-${i + 1}`;
-        return [id, { ...p, id, imageUrl: null, hidden: false, customerId: null, createdAt: new Date(Date.now() - ago * 60_000).toISOString() }];
+        return [id, { ...p, id, imageUrl: null, hidden: false, customerId: null, createdAt: new Date(Date.now() - ago * 60_000).toISOString(), postedAt: new Date(Date.now() - ago * 2 * 60_000).toISOString(), checkedAt: null, gone: false }];
       }),
     ),
   };
@@ -277,7 +277,10 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
         status: "selling",
         hidden: false,
         customerId: null,
+        postedAt: null,
         ...input,
+        checkedAt: null,
+        gone: false,
         id: randomUUID(),
         createdAt: now(),
       };

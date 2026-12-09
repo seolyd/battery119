@@ -2,7 +2,7 @@ import { MarketUpload } from "@/components/MarketForms";
 import { AppBar } from "@/components/ui";
 import { sessionCustomerId } from "@/lib/auth";
 import { formatWon } from "@/lib/domain";
-import { daangnThumb, fetchDaangnMeta, MARKET_STATUS_LABEL, needsRefresh, timeAgo, type MarketPost } from "@/lib/market";
+import { checkDaangn, daangnThumb, MARKET_STATUS_LABEL, metaPatch, needsRefresh, postedTime, timeAgo, type MarketPost } from "@/lib/market";
 import { getStore } from "@/lib/store";
 import { deleteMyMarketPost } from "./actions";
 
@@ -14,7 +14,7 @@ export const metadata = { title: "단지 당근" };
 const tried = new Map<string, number>();
 const RETRY_MS = 30 * 60_000;
 
-/** 제목이 비어 있는 글(관리자가 링크만 올린 글)은 처음 볼 때 당근에서 정보를 읽어 채워 둔다 */
+/** 제목이나 당근에 올린 날짜를 모르는 글은 처음 볼 때 당근에서 정보를 읽어 채워 둔다 (한 번에 4개까지) */
 async function fillMissing(posts: MarketPost[]): Promise<MarketPost[]> {
   const store = getStore();
   const now = Date.now();
@@ -24,31 +24,24 @@ async function fillMissing(posts: MarketPost[]): Promise<MarketPost[]> {
   const filled = new Map<string, MarketPost>();
   await Promise.all(
     empty.map(async (p) => {
-      const meta = await fetchDaangnMeta(p.url);
-      if (!meta?.title) return;
+      const meta = await checkDaangn(p.url);
       try {
-        filled.set(
-          p.id,
-          // 관리자가 링크만 올린 글이나 예전 방식으로 읽은 글이라서 당근 값으로 채운다 (못 읽은 값은 그대로 둔다)
-          await store.updateMarketPost(p.id, {
-            title: meta.title,
-            imageUrl: meta.imageUrl ?? p.imageUrl,
-            price: meta.price ?? p.price,
-            place: meta.place ?? p.place,
-            ...(meta.status ? { status: meta.status } : {}),
-          }),
-        );
+        // 당근에서 지워진 글은 숨긴다
+        if (meta === "gone") filled.set(p.id, await store.updateMarketPost(p.id, { gone: true, hidden: true }));
+        // 못 읽은 값은 그대로 둔다
+        else if (meta?.title) filled.set(p.id, await store.updateMarketPost(p.id, metaPatch(meta)));
       } catch {
         /* 다음에 다시 시도한다 */
       }
     }),
   );
-  return posts.map((p) => filled.get(p.id) ?? p);
+  return posts.map((p) => filled.get(p.id) ?? p).filter((p) => !p.hidden);
 }
 
 export default async function Market() {
   const [list, me] = await Promise.all([getStore().listMarketPosts({ visibleOnly: true }), sessionCustomerId()]);
-  const posts = await fillMissing(list);
+  // 당근에 올린 시각이 최근인 글부터
+  const posts = (await fillMissing(list)).sort((a, b) => Date.parse(postedTime(b)) - Date.parse(postedTime(a)));
 
   return (
     <>
@@ -60,6 +53,9 @@ export default async function Market() {
             <br />
             믿을 수 있는 이웃과 함께 해요.
           </h1>
+          <p className="mk-about">
+            당근에 등록된 글 가운데 <b>우리 단지 글</b>만 모아 보여 드려요. 자세한 내용 확인과 거래는 당근 앱에서 해 주세요.
+          </p>
         </section>
         <MarketUpload loggedIn={!!me} />
 
@@ -82,7 +78,7 @@ export default async function Market() {
                   )}
                   <span className="mk-body">
                     <span className="mk-title">{p.title || "당근에서 글 보기"}</span>
-                    <span className="mk-meta">{[p.place, timeAgo(p.createdAt)].filter(Boolean).join(" · ")}</span>
+                    <span className="mk-meta">{[p.place, timeAgo(postedTime(p))].filter(Boolean).join(" · ")}</span>
                     <span className="mk-price">
                       {p.status !== "selling" && <span className={`mk-badge ${p.status}`}>{MARKET_STATUS_LABEL[p.status]}</span>}
                       {p.price === null ? "" : p.price === 0 ? "나눔 🧡" : formatWon(p.price)}

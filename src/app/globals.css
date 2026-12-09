@@ -709,6 +709,9 @@ h1, h2, h3, .h2 { letter-spacing: -0.025em; }
 .mk-badge.done { background: #6b6f78; }
 .mk-admin-top { display: flex; gap: 12px; align-items: flex-start; }
 .mk-admin-top img, .mk-admin-top .mk-noimg { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex: none; background: var(--sunk); font-size: 26px; }
+.mk-stat { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 15px; }
+.mk-stat b { font-size: 17px; }
+.ocard .danger, .mk-stat .danger { color: var(--danger); }
 .brandbar-link { white-space: nowrap; flex: none; }
 .brandbar .lockup { min-width: 0; }
 @media (max-width: 400px) {
@@ -738,6 +741,8 @@ h1, h2, h3, .h2 { letter-spacing: -0.025em; }
 .mk-form .btn { width: 100%; }
 .mk-upload-body a.btn { color: var(--on-accent); }
 .mk-hero h1 { font-size: clamp(20px, 5.6vw, 24px); }
+.mk-about { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.mk-about b { color: var(--fg); font-weight: 600; }
 
 /* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대하고 그대로 둬서 좌우로 흔들린다 */
 input, select, textarea, .field input, .field select, .field textarea, .mprice .price-input { font-size: max(16px, 1em); }
