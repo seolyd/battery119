@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, OrderEvent, Partner, PushSubscriptionRecord } from "@/lib/domain";
 import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
+import type { QuoteRequest } from "@/lib/quote";
 import { UnitFullError, UnitTakenError, type Store } from "./types";
 
 // 운영 저장소. 서비스 롤 키로 서버에서만 접근한다 (테이블은 RLS로 외부 접근 차단).
@@ -37,6 +38,22 @@ const toMarketPost = (r: Row): MarketPost => ({
   postedAt: (r.posted_at as string) ?? null,
   checkedAt: (r.checked_at as string) ?? null,
   gone: !!r.gone,
+});
+
+const toQuote = (r: Row): QuoteRequest => ({
+  id: r.id as string,
+  customerId: (r.customer_id as string) ?? null,
+  dong: r.dong as string,
+  ho: r.ho as string,
+  phone: (r.phone as string) ?? null,
+  category: r.category as string,
+  body: (r.body as string) ?? "",
+  wish: (r.wish as string) ?? null,
+  shareContact: !!r.share_contact,
+  status: r.status as QuoteRequest["status"],
+  replies: Array.isArray(r.replies) ? (r.replies as QuoteRequest["replies"]) : [],
+  createdAt: r.created_at as string,
+  updatedAt: (r.updated_at as string) ?? (r.created_at as string),
 });
 
 /** 0013(당근 날짜·상태 확인) SQL 을 아직 안 돌렸으면 새 칸을 빼고 다시 저장한다 */
@@ -123,6 +140,8 @@ const snake: Record<string, string> = {
   imageUrl: "image_url",
   postedAt: "posted_at",
   checkedAt: "checked_at",
+  shareContact: "share_contact",
+  updatedAt: "updated_at",
   doorCodeEnc: "door_code_enc",
   pinHash: "pin_hash",
   failedCount: "failed_count",
@@ -384,6 +403,23 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
     },
     async deleteMarketPost(id) {
       must(await db.from("market_posts").delete().eq("id", id));
+    },
+
+    async createQuote(input) {
+      return toQuote(must(await db.from("quotes").insert(toRow(input)).select().single()));
+    },
+    async getQuote(id) {
+      const r = must(await db.from("quotes").select("*").eq("id", id).maybeSingle());
+      return r ? toQuote(r) : null;
+    },
+    async listQuotes(opts) {
+      let q = db.from("quotes").select("*").order("created_at", { ascending: false }).limit(300);
+      if (opts?.customerId) q = q.eq("customer_id", opts.customerId);
+      if (opts?.statuses) q = q.in("status", opts.statuses);
+      return must(await q).map(toQuote);
+    },
+    async updateQuote(id, patch) {
+      return toQuote(must(await db.from("quotes").update({ ...toRow(patch), updated_at: new Date().toISOString() }).eq("id", id).select().single()));
     },
   };
 }

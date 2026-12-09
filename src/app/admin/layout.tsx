@@ -11,9 +11,13 @@ export const viewport = adminViewport;
 // 운영자 화면은 휴대폰 전용: 위에는 짧은 머리글, 아래에는 엄지로 누르는 메뉴
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  const [openInquiries, orders] = await Promise.all([
+  const [openInquiries, orders, openQuotes] = await Promise.all([
     getStore().listInquiries({ status: "open" }),
     getStore().listOrders({ statuses: ["PAYMENT_PENDING", "REQUESTED"] }),
+    // 견적 표(0014)를 아직 안 만들었어도 관리자 화면은 열리게 한다
+    getStore()
+      .listQuotes({ statuses: ["open"] })
+      .catch(() => []),
   ]);
   return (
     <div className="admin">
@@ -32,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </form>
       </header>
       <main className="admin-main">{children}</main>
-      <AdminNav openInquiries={openInquiries.length} waiting={orders.length} />
+      <AdminNav openInquiries={openInquiries.length} waiting={orders.length} openQuotes={openQuotes.length} />
     </div>
   );
 }

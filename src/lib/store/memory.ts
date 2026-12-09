@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, OrderEvent, Partner, PushSubscriptionRecord } from "@/lib/domain";
 import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
+import type { QuoteRequest } from "@/lib/quote";
 import seedModels from "@/data/models.json";
 import { seoulToday } from "@/lib/schedule";
 import { phoneDigits as digits } from "@/lib/phone";
@@ -26,6 +27,7 @@ interface Db {
   notifications: NotificationLog[];
   pushSubs: Map<string, PushSubscriptionRecord>;
   market: Map<string, MarketPost>;
+  quotes: Map<string, QuoteRequest>;
 }
 
 type SeedModel = Omit<Model, "partnerId" | "active"> & { active?: boolean };
@@ -63,6 +65,7 @@ export function createMemoryDb(): Db {
         return [id, { ...p, id, imageUrl: null, hidden: false, customerId: null, createdAt: new Date(Date.now() - ago * 60_000).toISOString(), postedAt: new Date(Date.now() - ago * 2 * 60_000).toISOString(), checkedAt: null, gone: false }];
       }),
     ),
+    quotes: new Map(),
   };
 }
 
@@ -295,6 +298,30 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
     },
     async deleteMarketPost(id) {
       db.market.delete(id);
+    },
+
+    async createQuote(input) {
+      const t = now();
+      const q: QuoteRequest = { ...input, id: randomUUID(), status: "open", replies: [], createdAt: t, updatedAt: t };
+      db.quotes.set(q.id, q);
+      return clone(q);
+    },
+    async getQuote(id) {
+      const q = db.quotes.get(id);
+      return q ? clone(q) : null;
+    },
+    async listQuotes(opts) {
+      return clone(
+        [...db.quotes.values()]
+          .filter((q) => (!opts?.customerId || q.customerId === opts.customerId) && (!opts?.statuses || opts.statuses.includes(q.status)))
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      );
+    },
+    async updateQuote(id, patch) {
+      const q = db.quotes.get(id);
+      if (!q) throw new Error("견적 문의를 찾을 수 없어요.");
+      Object.assign(q, patch, { updatedAt: now() });
+      return clone(q);
     },
   };
 }

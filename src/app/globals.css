@@ -255,11 +255,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 16px 16px 24px;
   display: flex; flex-direction: column; gap: 16px;
 }
-.admin-tabbar { grid-template-columns: repeat(6, 1fr); z-index: 10; }
+.admin-tabbar { grid-template-columns: repeat(7, 1fr); z-index: 10; }
 .tab-ico { position: relative; display: inline-flex; }
 .tab-ico svg { width: 24px; height: 24px; }
 .tab-badge { position: absolute; top: -6px; right: -12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger, #d33); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
-.admin .tabbar a { font-size: 12px; }
+.admin .tabbar a { font-size: 11px; white-space: nowrap; letter-spacing: -0.3px; }
 .admin .btn { min-height: 48px; }
 .admin .btn.sm { min-height: 40px; }
 /* 주문 목록 카드 */
@@ -747,3 +747,22 @@ h1, h2, h3, .h2 { letter-spacing: -0.025em; }
 /* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대하고 그대로 둬서 좌우로 흔들린다 */
 input, select, textarea, .field input, .field select, .field textarea, .mprice .price-input { font-size: max(16px, 1em); }
 html, body { overflow-x: clip; }
+
+/* ---------- 견적 문의: 한 화면에 모든 항목이 보이게 ---------- */
+.qt { gap: 12px; }
+.qt-hero h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(19px, 5.4vw, 23px); line-height: 1.4; color: var(--fg); margin: 0; }
+.qt-hero p { margin: 4px 0 0; font-size: 14px; color: var(--accent); font-weight: 700; }
+.qt-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.qt-box { grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); text-decoration: none; text-align: center; }
+.qt-box b { font-size: 15px; font-weight: 700; line-height: 1.25; word-break: keep-all; }
+.qt-box .qt-ico { font-size: 22px; line-height: 1; }
+.qt-box.big { grid-column: span 3; min-height: 96px; background: var(--accent-soft); border-color: transparent; }
+.qt-box.big b { font-size: 18px; }
+.qt-box.big .qt-ico { font-size: 30px; }
+.qt-box .qt-sub { font-size: 12.5px; color: var(--muted); }
+.qt-box:active { transform: scale(0.97); }
+.qt-picked { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+.qt-picked a { margin-left: auto; }
+.qt-reply { color: var(--fg); }
+.qt-price { color: var(--accent); }
+.qt-admin-add summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 6px 0; }

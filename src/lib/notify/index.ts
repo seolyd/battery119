@@ -4,6 +4,7 @@ import { CATEGORY_LABEL, formatWon, hasWarranty, kindWords, warrantyEnds, type I
 import { simpleMessage } from "@/lib/messages";
 import { phoneDigits } from "@/lib/phone";
 import { inquiryText, inquiryTopic } from "@/lib/inquiry";
+import type { QuoteRequest } from "@/lib/quote";
 import { pushToAdmins, pushToCustomer } from "@/lib/push";
 import { formatDay, pickupDateOnPaid, SAME_DAY_CUTOFF_HOUR, seoulToday } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
@@ -185,4 +186,23 @@ export async function notifyInquiryAnswered(q: Inquiry): Promise<void> {
 /** 새 로그인 비밀번호를 계정에 등록된 번호로 보낸다 (알림톡이 설정됐을 때만. 푸시는 잠금 화면에 보여서 쓰지 않는다) */
 export async function notifyPinReset(dong: string, ho: string, phone: string, pin: string, inquiryId: string | null): Promise<DispatchStatus> {
   return alimtalk({ event: "PIN_RESET", to: phone, vars: { 동호: unit(dong, ho), 비밀번호: pin, 링크: `${appUrl()}/login` }, inquiryId });
+}
+
+/** 새 견적 문의를 운영자 기기에 알린다 (웹 푸시만) */
+export async function notifyAdminQuote(q: QuoteRequest): Promise<void> {
+  try {
+    await pushToAdmins({ title: `견적 문의 · ${q.category}`, body: `${unit(q.dong, q.ho)} ${q.body.slice(0, 80)}`, url: `${appUrl()}/admin/quotes` });
+  } catch (e) {
+    console.error("push failed quote", e);
+  }
+}
+
+/** 업체 견적을 올렸다고 고객 기기에 알린다 (웹 푸시만) */
+export async function notifyQuoteAnswered(q: QuoteRequest): Promise<void> {
+  if (!q.customerId) return;
+  try {
+    await pushToCustomer(q.customerId, { title: "견적이 도착했어요", body: `${q.category} 견적을 확인해 주세요.`, url: `${appUrl()}/quote` });
+  } catch (e) {
+    console.error("push failed quote answered", e);
+  }
 }
