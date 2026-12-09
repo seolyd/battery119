@@ -121,6 +121,8 @@ const toInspection = (r: Row): Inspection => ({
 
 const snake: Record<string, string> = {
   imageUrl: "image_url",
+  postedAt: "posted_at",
+  checkedAt: "checked_at",
   doorCodeEnc: "door_code_enc",
   pinHash: "pin_hash",
   failedCount: "failed_count",
@@ -181,7 +183,7 @@ const toNotification = (r: Row): NotificationLog => ({
   createdAt: r.created_at as string,
 });
 
-function toRow(obj: object): Row {
+export function toRow(obj: object): Row {
   const out: Row = {};
   for (const [k, v] of Object.entries(obj)) if (v !== undefined) out[snake[k] ?? k] = v;
   return out;
