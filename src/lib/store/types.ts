@@ -11,6 +11,7 @@ import type {
   Partner,
 } from "@/lib/domain";
 import type { MarketPost, MarketPostPatch, NewMarketPost } from "@/lib/market";
+import type { NewQuoteRequest, QuotePatch, QuoteRequest, QuoteStatus } from "@/lib/quote";
 
 export type NewOrder = Omit<
   Order,
@@ -123,4 +124,10 @@ export interface Store {
   createMarketPost(input: NewMarketPost): Promise<MarketPost>;
   updateMarketPost(id: string, patch: MarketPostPatch): Promise<MarketPost>;
   deleteMarketPost(id: string): Promise<void>;
+
+  /** 견적 문의. 최근 순 */
+  createQuote(input: NewQuoteRequest): Promise<QuoteRequest>;
+  getQuote(id: string): Promise<QuoteRequest | null>;
+  listQuotes(opts?: { customerId?: string; statuses?: QuoteStatus[] }): Promise<QuoteRequest[]>;
+  updateQuote(id: string, patch: QuotePatch): Promise<QuoteRequest>;
 }

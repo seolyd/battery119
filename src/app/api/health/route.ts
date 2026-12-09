@@ -45,6 +45,9 @@ export async function GET() {
           .from("market_posts").select("posted_at, checked_at, gone").limit(1);
         if (r13.error) problems.push(`단지 당근 날짜·상태 확인 DB 변경(0013) 실행 필요: ${r13.error.message}`);
       }
+      const r14 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+        .from("quotes").select("id").limit(1);
+      if (r14.error) problems.push(`견적 문의 DB 변경(0014) 실행 필요: ${r14.error.message}`);
     } catch (e) {
       problems.push(`DB 점검 실패: ${short(e)}`);
     }
