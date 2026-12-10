@@ -23,7 +23,7 @@ jobs:
           fi
           url="${APP_URL%/}/api/health"
           for i in 1 2 3; do
-            body=$(curl -fsS --max-time 30 "$url") && echo "$body" && exit 0
+            body=$(curl -fsSL --max-time 30 "$url") && echo "$body" && exit 0
             echo "다시 시도 ($i)"; sleep 20
           done
           echo "::error::$url 에 접속하지 못했어요"; exit 1
