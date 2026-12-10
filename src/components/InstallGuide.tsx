@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { chromeIntentUrl, inAppName, isInAppBrowser } from "@/lib/inapp";
 
 // 앱 설치 안내 (고객 앱·관리자 앱 공용). 휴대폰 종류마다 해야 할 일 한 가지만 보여 준다.
 type Env = "loading" | "installed" | "android" | "ios-safari" | "ios-other" | "inapp" | "desktop";
@@ -14,7 +15,7 @@ function detect(): Env {
   const ua = navigator.userAgent;
   const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
   if (standalone) return "installed";
-  if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) return "inapp";
+  if (isInAppBrowser(ua)) return "inapp";
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (ios) return /CriOS|FxiOS|EdgiOS|Whale/i.test(ua) ? "ios-other" : "ios-safari";
   if (/Android/i.test(ua)) return "android";
@@ -146,7 +147,7 @@ export function InstallGuide({ url, label, iconName, openHref, openLabel, mobile
   return (
     <div className="stack">
       <div className="alert">
-        <b>{env === "desktop" ? (mobileOnly ? `${label}은 휴대폰 전용이에요.` : "앱 설치는 휴대폰에서 해 주세요.") : env === "inapp" ? "카카오톡 같은 앱 안에서는 설치할 수 없어요." : "아이폰은 Safari에서만 설치할 수 있어요."}</b>{" "}
+        <b>{env === "desktop" ? (mobileOnly ? `${label}은 휴대폰 전용이에요.` : "앱 설치는 휴대폰에서 해 주세요.") : env === "inapp" ? `${inAppName(navigator.userAgent)} 앱 안에서는 설치할 수 없어요.` : "아이폰은 Safari에서만 설치할 수 있어요."}</b>{" "}
         {env === "desktop"
           ? mobileOnly
             ? "휴대폰에서 아래 주소를 열어 주세요."
@@ -158,9 +159,19 @@ export function InstallGuide({ url, label, iconName, openHref, openLabel, mobile
           {url}
         </span>
       </div>
+      {env === "inapp" && /Android/i.test(navigator.userAgent) && (
+        <a className="btn" href={chromeIntentUrl(url)}>
+          Chrome으로 열기
+        </a>
+      )}
       <button type="button" className="btn ghost" onClick={copy}>
         {copied ? "복사했어요" : "주소 복사하기"}
       </button>
+      {env === "inapp" && /iPhone|iPad/.test(navigator.userAgent) && (
+        <p className="small muted" style={{ margin: 0 }}>
+          화면 오른쪽 아래나 위의 <b>⋯</b> 메뉴에 <b>Safari로 열기</b>(다른 브라우저로 열기)가 있으면 그걸 눌러도 돼요.
+        </p>
+      )}
     </div>
   );
 }

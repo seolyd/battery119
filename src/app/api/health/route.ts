@@ -48,6 +48,9 @@ export async function GET() {
       const r14 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
         .from("quotes").select("id").limit(1);
       if (r14.error) problems.push(`견적 문의 DB 변경(0014) 실행 필요: ${r14.error.message}`);
+      const r15 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+        .from("traffic_events").select("id").limit(1);
+      if (r15.error) problems.push(`유입 경로 DB 변경(0015) 실행 필요: ${r15.error.message}`);
     } catch (e) {
       problems.push(`DB 점검 실패: ${short(e)}`);
     }

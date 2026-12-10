@@ -766,3 +766,12 @@ html, body { overflow-x: clip; }
 .qt-reply { color: var(--fg); }
 .qt-price { color: var(--accent); }
 .qt-admin-add summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 6px 0; }
+
+/* ---------- 유입 경로 ---------- */
+.seg.seg3 { grid-template-columns: 1fr 1fr 1fr; }
+.tr-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tr-table th, .tr-table td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tr-table th:first-child, .tr-table td:first-child { text-align: left; white-space: normal; }
+.tr-table th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.tr-table tr:last-child td { border-bottom: 0; }
+.tr-link { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }

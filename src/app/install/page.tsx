@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { InstallGuide } from "@/components/InstallGuide";
+import { TrafficBeacon } from "@/components/TrafficBeacon";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "생활케어 앱 설치" };
@@ -25,6 +26,7 @@ export default async function InstallApp() {
           설치하지 않고 바로 열기
         </a>
       </main>
+      <TrafficBeacon />
     </div>
   );
 }

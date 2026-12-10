@@ -12,6 +12,7 @@ import type {
 } from "@/lib/domain";
 import type { MarketPost, MarketPostPatch, NewMarketPost } from "@/lib/market";
 import type { NewQuoteRequest, QuotePatch, QuoteRequest, QuoteStatus } from "@/lib/quote";
+import type { TrafficEvent } from "@/lib/traffic";
 
 export type NewOrder = Omit<
   Order,
@@ -130,4 +131,8 @@ export interface Store {
   getQuote(id: string): Promise<QuoteRequest | null>;
   listQuotes(opts?: { customerId?: string; statuses?: QuoteStatus[] }): Promise<QuoteRequest[]>;
   updateQuote(id: string, patch: QuotePatch): Promise<QuoteRequest>;
+
+  /** 유입 경로 (?from=출처) 기록 */
+  addTrafficEvent(e: Omit<TrafficEvent, "createdAt">): Promise<void>;
+  listTrafficEvents(sinceIso: string): Promise<TrafficEvent[]>;
 }

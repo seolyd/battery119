@@ -1,5 +1,6 @@
 "use server";
 
+import { countFromCookie } from "@/lib/trafficServer";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
@@ -42,7 +43,7 @@ export async function sendQuote(_: QuoteFormState, form: FormData): Promise<Quot
     wish,
     shareContact: form.get("shareContact") === "on",
   });
-  await notifyAdminQuote(q);
+  await Promise.all([notifyAdminQuote(q), countFromCookie("quote")]);
   revalidatePath("/quote");
   revalidatePath("/admin/quotes");
   redirect("/quote?sent=1");

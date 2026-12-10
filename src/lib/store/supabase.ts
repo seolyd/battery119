@@ -4,6 +4,7 @@ import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, Orde
 import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
 import type { QuoteRequest } from "@/lib/quote";
+import type { TrafficEvent } from "@/lib/traffic";
 import { UnitFullError, UnitTakenError, type Store } from "./types";
 
 // 운영 저장소. 서비스 롤 키로 서버에서만 접근한다 (테이블은 RLS로 외부 접근 차단).
@@ -417,6 +418,16 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
       if (opts?.customerId) q = q.eq("customer_id", opts.customerId);
       if (opts?.statuses) q = q.in("status", opts.statuses);
       return must(await q).map(toQuote);
+    },
+    async addTrafficEvent(e) {
+      must(await db.from("traffic_events").insert({ source: e.source, kind: e.kind }));
+    },
+    async listTrafficEvents(sinceIso) {
+      // 많아도 화면에 필요한 건 개수뿐이라 최근 것부터 넉넉히 읽는다
+      const rows = must(
+        await db.from("traffic_events").select("source, kind, created_at").gte("created_at", sinceIso).order("created_at", { ascending: false }).limit(20000),
+      ) as Row[];
+      return rows.map((r) => ({ source: r.source as string, kind: r.kind as TrafficEvent["kind"], createdAt: r.created_at as string }));
     },
     async updateQuote(id, patch) {
       return toQuote(must(await db.from("quotes").update({ ...toRow(patch), updated_at: new Date().toISOString() }).eq("id", id).select().single()));

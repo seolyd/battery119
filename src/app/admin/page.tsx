@@ -75,6 +75,10 @@ export default async function AdminToday() {
         </Link>
       </div>
 
+      <Link className="btn ghost" href="/admin/traffic">
+        📈 유입 경로 보기 (광고·포스터 효과)
+      </Link>
+
       <PushOptIn publicKey={pushKeys()?.publicKey ?? null} admin />
 
       <div className="cols">

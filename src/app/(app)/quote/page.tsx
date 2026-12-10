@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { PushOptIn } from "@/components/PushOptIn";
 import { AppBar, toSeoulDateTime } from "@/components/ui";
+import { pushKeys } from "@/lib/push";
 import { sessionCustomerId } from "@/lib/auth";
 import { QUOTE_BIG, QUOTE_SMALL, QUOTE_STATUS_LABEL, type QuoteCategory, type QuoteRequest } from "@/lib/quote";
 import { getStore } from "@/lib/store";
@@ -34,6 +36,7 @@ export default async function Quote({ searchParams }: { searchParams: Promise<{ 
             <b>견적 문의를 보냈어요.</b> 업체 답변이 오면 아래 [내 견적 문의]에서 확인할 수 있어요.
           </div>
         )}
+        {sent && <PushOptIn publicKey={pushKeys()?.publicKey ?? null} note="알림을 안 켜도 [견적 문의] 메뉴에서 답변을 확인할 수 있어요." />}
 
         <nav className="qt-grid" aria-label="견적 받을 항목">
           {QUOTE_BIG.map((c) => (

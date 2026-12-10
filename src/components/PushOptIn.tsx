@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { savePushSubscription, sendTestPush } from "@/app/actions/push";
+import { inAppName, isInAppBrowser } from "@/lib/inapp";
 
 // "알림 받기" 버튼. 어떤 휴대폰이든 고객이 헷갈리지 않게 상황마다 한 가지만 보여 준다.
 //  - 아이폰 Safari: 홈 화면에 추가하는 방법 (아이폰은 홈 화면에 추가해야 알림이 와요)
 //  - 알림을 켤 수 있음: 큰 "알림 받기" 버튼
 //  - 이미 켜짐 / 꺼 둠 / 지원 안 함: 한 줄 안내 (문자로도 알려 드린다고 안심시키기)
 
-type State = "loading" | "unsupported" | "ios-add" | "ready" | "on" | "denied" | "error";
+type State = "loading" | "unsupported" | "inapp" | "ios-add" | "ready" | "on" | "denied" | "error";
 
 function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -31,11 +32,14 @@ export function PushOptIn({
   token,
   admin = false,
   big = false,
+  note,
 }: {
   publicKey: string | null;
   token?: string;
   admin?: boolean;
   big?: boolean;
+  /** 알림을 안 켜도 된다고 안심시키는 한 줄 (기본: 문자로도 알려 드려요) */
+  note?: string;
 }) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
@@ -43,6 +47,8 @@ export function PushOptIn({
 
   useEffect(() => {
     (async () => {
+      // 당근·카카오톡 같은 앱 안 브라우저에서는 알림도 설치도 안 된다
+      if (isInAppBrowser(navigator.userAgent)) return setState("inapp");
       const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
       if (!supported) return setState(isIos() && !isStandalone() ? "ios-add" : "unsupported");
       if (isIos() && !isStandalone()) return setState("ios-add");
@@ -106,7 +112,7 @@ export function PushOptIn({
     }
   }
 
-  const reassure = admin ? null : <span className="push-note">알림을 안 켜도 괜찮아요. 문자로도 알려 드려요.</span>;
+  const reassure = admin ? null : <span className="push-note">{note ?? "알림을 안 켜도 괜찮아요. 문자로도 알려 드려요."}</span>;
 
   if (state === "loading") return null;
 
@@ -116,6 +122,18 @@ export function PushOptIn({
         <b>🔔 알림이 켜져 있어요</b>
         <span className="push-note">{admin ? "새 신청·입금 완료·문의가 오면 이 기기로 알려 드려요." : "진행 상황이 바뀌면 이 휴대폰으로 바로 알려 드려요."}</span>
         {admin && <TestPushButton />}
+      </div>
+    );
+
+  if (state === "inapp")
+    return (
+      <div className={`push-box${big ? " big" : ""}`}>
+        <b>{inAppName(navigator.userAgent)} 앱 안에서는 알림을 받을 수 없어요</b>
+        <span className="push-note">Safari나 Chrome으로 열어 홈 화면에 추가하면 진행 상황을 알림으로 받을 수 있어요.</span>
+        <a className="btn ghost" href="/install">
+          알림 받는 방법 보기
+        </a>
+        {reassure}
       </div>
     );
 
