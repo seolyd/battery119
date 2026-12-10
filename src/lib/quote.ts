@@ -29,7 +29,7 @@ export const QUOTE_SMALL: QuoteCategory[] = [
   { key: "도어락", emoji: "🔐", hint: "예) 현관 도어락 교체, 지문 인식 제품 희망" },
   { key: "붙박이장", emoji: "🗄️", hint: "예) 안방 붙박이장 설치, 폭 약 3m" },
   { key: "방충망", emoji: "🦟", hint: "예) 거실·방 방충망 교체 4개" },
-  { key: "보일러", emoji: "🔥", hint: "예) 보일러 교체, 사용 10년 넘었어요" },
+  { key: "난방", emoji: "🔥", hint: "예) 보일러 교체, 난방이 잘 안 돼요" },
 ];
 
 export const QUOTE_CATEGORIES = [...QUOTE_BIG, ...QUOTE_SMALL];

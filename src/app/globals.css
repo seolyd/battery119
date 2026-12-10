@@ -594,8 +594,10 @@ h1, h2, h3, .h2 { letter-spacing: -0.025em; }
 .landing > .stack { padding-top: 8px; }
 
 .hero3 { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 28px !important; }
-.hero3-eyebrow { font-size: 17px; font-weight: 600; color: var(--accent); }
+.hero3-eyebrow { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--accent); }
+.hero3-place { display: inline-block; background: #7a4a2a; color: #fff; font-weight: 800; padding: 4px 16px; border-radius: 999px; }
 .hero3-title { font-size: clamp(40px, 12.5vw, 54px); font-weight: 900; line-height: 1.16; color: var(--accent); letter-spacing: -0.04em; }
+.hero3-green { color: var(--leaf); }
 .hero3-sub { font-size: 16px; color: var(--muted); }
 .hero3-art { position: relative; width: 100%; max-width: 340px; margin: 8px auto 4px; }
 .hero3-art svg { display: block; width: 100%; height: auto; }

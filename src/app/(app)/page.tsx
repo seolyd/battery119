@@ -144,9 +144,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         )}
 
         <section className="hero3">
-          <span className="hero3-eyebrow">{HERO.eyebrow}</span>
+          <p className="hero3-eyebrow">
+            <span className="hero3-place">{HERO.eyebrow.place}</span>
+            <span>{HERO.eyebrow.text}</span>
+          </p>
           <h1 className="hero3-title">
-            {HERO.title[0]}
+            <span className="hero3-green">{HERO.title[0]}</span>
             <br />
             {HERO.title[1]}
           </h1>
@@ -155,7 +158,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           <div className="quick2">
             <Link href="/prices" className="quick">
               <b>
-                가격표 <span aria-hidden="true">›</span>
+                무선 청소기 <span aria-hidden="true">›</span>
               </b>
               <span>배터리 {formatWon(batteryFrom)}~</span>
             </Link>
