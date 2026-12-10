@@ -119,7 +119,7 @@ npm run seed:sql                  # supabase/seed.sql, migrations/0004_model_var
    | `DOOR_CODE_KEY` | 아래 명령으로 생성. **한 번 정하면 바꾸지 마세요** (바꾸면 저장된 공동현관 번호를 못 읽어요) |
    | `ADMIN_PIN` | 관리자 로그인 비밀번호 (번호는 `ADMIN_PHONE`) |
    | `BANK_ACCOUNT` | 예: `카카오뱅크 3333-00-0000000 (예금주: 홍길동)` |
-   | `APP_URL` | 앱 주소. 예: `https://ourdanji.netlify.app` (문자 속 링크가 이 주소로 만들어져요) |
+   | `APP_URL` | 앱 주소. 예: `https://ourdanji.kr` (문자 속 링크가 이 주소로 만들어져요) |
    | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | 웹 푸시 키. 배포 후 관리자 **설정** 화면에서 만들어 넣고 다시 배포 |
    | `KAKAO_CHANNEL_URL` | 카카오톡 채널 주소 (선택) |
 
@@ -127,12 +127,12 @@ npm run seed:sql                  # supabase/seed.sql, migrations/0004_model_var
    ```sql
    select encode(gen_random_bytes(32), 'base64');
    ```
-5. **사이트 주소 정하기**: Project configuration → **Change project name**에서 `ourdanji`로 바꾸면 `https://ourdanji.netlify.app`이 됩니다 (이미 쓰는 이름이면 다른 이름). 바꾼 주소를 `APP_URL`에 넣고 **Deploys → Trigger deploy**
+5. **사이트 주소 정하기**: Domain management → **Add a domain**에서 `ourdanji.kr`을 연결합니다 (기본 주소 `https://ourdanji.netlify.app`은 새 주소로 자동으로 넘어가요). 그 주소를 `APP_URL`에 넣고 **Deploys → Trigger deploy**
 6. 접속해서 가입·신청·관리자 로그인 확인
 
 ### 5. DB 깨워 두기 (GitHub Actions, 무료)
 Supabase 무료 프로젝트는 **7일 동안 아무 요청이 없으면 일시 정지**됩니다. `.github/workflows/keepalive.yml`이 하루 한 번 `/api/health`를 불러서 깨워 둡니다.
-- GitHub 저장소 **Settings → Secrets and variables → Actions → Variables 탭 → New repository variable**: 이름 `APP_URL`, 값 `https://ourdanji.netlify.app`
+- GitHub 저장소 **Settings → Secrets and variables → Actions → Variables 탭 → New repository variable**: 이름 `APP_URL`, 값 `https://ourdanji.kr`
 - **Actions** 탭 → **keep-alive** → **Run workflow**로 한 번 눌러 초록색 체크가 뜨는지 확인
 
 ### 무료 플랜에서 알아둘 점
