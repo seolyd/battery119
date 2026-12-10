@@ -149,7 +149,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             <span>{HERO.eyebrow.text}</span>
           </p>
           <h1 className="hero3-title">
-            {HERO.title[0]}
+            <span className="hero3-green">{HERO.title[0]}</span>
             <br />
             {HERO.title[1]}
           </h1>
