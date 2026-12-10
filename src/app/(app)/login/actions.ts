@@ -1,5 +1,6 @@
 "use server";
 
+import { countFromCookie } from "@/lib/trafficServer";
 import { redirect } from "next/navigation";
 import { clearSession, clientIp, safeNext, setSession } from "@/lib/auth";
 import {
@@ -106,6 +107,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
       phone: normalizePhone(phone),
     });
     uid = c.id;
+    await countFromCookie("signup");
   } catch (e) {
     if (e instanceof LoginError) return { ...keep, error: e.message };
     if (isUnitTaken(e)) return { ...keep, error: taken };

@@ -3,6 +3,7 @@ import type { Customer, Inquiry, Inspection, Model, NotificationLog, Order, Orde
 import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
 import type { QuoteRequest } from "@/lib/quote";
+import type { TrafficEvent } from "@/lib/traffic";
 import seedModels from "@/data/models.json";
 import { seoulToday } from "@/lib/schedule";
 import { phoneDigits as digits } from "@/lib/phone";
@@ -28,6 +29,7 @@ interface Db {
   pushSubs: Map<string, PushSubscriptionRecord>;
   market: Map<string, MarketPost>;
   quotes: Map<string, QuoteRequest>;
+  traffic: TrafficEvent[];
 }
 
 type SeedModel = Omit<Model, "partnerId" | "active"> & { active?: boolean };
@@ -66,6 +68,7 @@ export function createMemoryDb(): Db {
       }),
     ),
     quotes: new Map(),
+    traffic: [],
   };
 }
 
@@ -316,6 +319,12 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
           .filter((q) => (!opts?.customerId || q.customerId === opts.customerId) && (!opts?.statuses || opts.statuses.includes(q.status)))
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       );
+    },
+    async addTrafficEvent(e) {
+      db.traffic.push({ ...e, createdAt: now() });
+    },
+    async listTrafficEvents(sinceIso) {
+      return clone(db.traffic.filter((e) => e.createdAt >= sinceIso));
     },
     async updateQuote(id, patch) {
       const q = db.quotes.get(id);

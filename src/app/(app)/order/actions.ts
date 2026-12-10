@@ -1,5 +1,6 @@
 "use server";
 
+import { countFromCookie } from "@/lib/trafficServer";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { encryptDoorCode } from "@/lib/crypto";
@@ -60,6 +61,7 @@ async function place(rawDoorCode: string, rawPickupDate: string, build: (custome
       ...(doorCode ? { doorCodeEnc: encryptDoorCode(doorCode) } : {}),
     });
     orderId = order.id;
+    await countFromCookie("order");
     // 알림은 실패해도 신청은 완료된다 (발송 결과는 관리자 주문 상세에 기록)
     await Promise.all([notifyOrder("ORDER_RECEIVED", order), notifyAdminOrder(order)]);
   } catch (e) {
