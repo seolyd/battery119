@@ -8,6 +8,8 @@ import { render, TEMPLATES, templateVars } from "@/lib/notify/templates";
 const order: Order = {
   id: "o1",
   orderNo: "PR-261124-01",
+  discount: 0,
+  couponId: null,
   accessToken: "AbCdEfGhIjKl",
   customerId: "c1",
   category: "robot",

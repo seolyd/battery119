@@ -1,3 +1,4 @@
+import { payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminOrderActions, DoorCode, ResetPin } from "@/components/AdminOrderActions";
@@ -33,7 +34,8 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   // 이 상태 알림을 웹 푸시로 이미 보냈는지
   const pushedNow = sms ? notes.some((n) => n.channel === "push" && n.event === sms.event && n.status === "sent") : false;
   const partner = partners.find((p) => p.id === order.partnerId);
-  const margin = order.price != null && order.partnerCost != null ? order.price - order.partnerCost : null;
+  const pay = payAmount(order);
+  const margin = pay != null && order.partnerCost != null ? pay - order.partnerCost : null;
 
   return (
     <>
@@ -169,7 +171,10 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           <div className="body">
             <dl className="kv">
               <dt>고객 결제</dt>
-              <dd className="mono">{order.price != null ? formatWon(order.price) : "견적 전"}</dd>
+              <dd className="mono">
+                {pay != null ? formatWon(pay) : "견적 전"}
+                {order.discount > 0 && <span className="small muted"> (정가 {order.price != null ? formatWon(order.price) : "견적 전"} · 쿠폰 -{formatWon(order.discount)})</span>}
+              </dd>
               <dt>업체 원가</dt>
               <dd className="mono">{order.partnerCost != null ? formatWon(order.partnerCost) : "-"}</dd>
               <dt>차액</dt>

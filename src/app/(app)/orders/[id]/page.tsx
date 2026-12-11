@@ -1,3 +1,4 @@
+import { payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppBar, CustomerTimeline, StatusBadge, toSeoulDate } from "@/components/ui";
@@ -73,7 +74,7 @@ export default async function OrderDetail({
             </div>
             <div className="row">
               <span className="muted small">금액</span>
-              <b className="mono">{formatWon(order.price)}</b>
+              <b className="mono">{formatWon(payAmount(order)!)}</b>
             </div>
             <div className="row">
               <span className="muted small">계좌</span>
@@ -162,9 +163,15 @@ export default async function OrderDetail({
               <span>{formatWon(order.deliveryFee)}</span>
             </div>
           )}
+          {order.discount > 0 && (
+            <div>
+              <span className="m">쿠폰 할인</span>
+              <span>-{formatWon(order.discount)}</span>
+            </div>
+          )}
           <div>
             <span className="m">결제 금액</span>
-            <span>{order.price != null ? formatWon(order.price) : "견적 전"}</span>
+            <span>{order.price != null ? formatWon(payAmount(order)!) : order.discount > 0 ? `견적 전 (쿠폰 ${formatWon(order.discount)} 할인 예정)` : "견적 전"}</span>
           </div>
           <div>
             <span className="m">주소</span>

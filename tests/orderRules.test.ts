@@ -88,6 +88,8 @@ describe("buildOrder", () => {
 const order = (over: Partial<Order> = {}): Order => ({
   id: "o1",
   orderNo: "PR-261123-01",
+  discount: 0,
+  couponId: null,
   accessToken: "AbCdEfGhIjKl",
   customerId: "c1",
   category: "robot",

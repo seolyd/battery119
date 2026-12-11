@@ -93,6 +93,8 @@ const knifeOrder = (over: Partial<Order> = {}): Order => ({
   ...buildKnifeOrder(input(), "c1"),
   partnerId: null,
   id: "o9",
+  discount: 0,
+  couponId: null,
   orderNo: "PR-261204-01",
   accessToken: "AbCdEfGhIjKl",
   depositorName: null,

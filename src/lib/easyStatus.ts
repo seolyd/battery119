@@ -1,6 +1,7 @@
 // 문자 링크 화면(/s/코드)에 보여 줄 쉬운 상태 문장. 70대 고객 기준:
 // 지금 무슨 일인지 한 문장, 고객이 할 일 한 문장. 전문 용어(품질검사, 협력업체 등)는 쓰지 않는다.
 
+import { payAmount } from "@/lib/coupon";
 import { formatWon, hasWarranty, kindWords, type Order, type OrderKind, warrantyEnds } from "@/lib/domain";
 import { formatDay, pickupDateOnPaid } from "@/lib/schedule";
 
@@ -30,7 +31,7 @@ export function easyStatus(o: Order, now = new Date(), closed: string[] = []): E
       return { headline: "가격을 알아보고 있어요", todo: "가격이 나오면 문자로 알려 드려요. 기다려 주세요.", step: 0, tone: "wait" };
     case "PAYMENT_PENDING":
       return {
-        headline: `${o.price != null ? formatWon(o.price) : ""} 입금을 기다리고 있어요`,
+        headline: `${o.price != null ? formatWon(payAmount(o)!) : ""} 입금을 기다리고 있어요`,
         todo: `아래 계좌로 보내 주시면 ${formatDay(pickupDateOnPaid(o.pickupDate, now, closed))} 저녁 7~10시에 가지러 가요.`,
         step: 0,
         tone: "action",

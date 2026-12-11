@@ -1,3 +1,4 @@
+import { payAmount } from "@/lib/coupon";
 import "server-only";
 import { bankAccount, bankNumber } from "@/lib/bank";
 import { CATEGORY_LABEL, formatWon, hasWarranty, kindWords, warrantyEnds, type Inquiry, type NotifyEvent, type Order } from "@/lib/domain";
@@ -61,7 +62,7 @@ export function orderVars(o: Order, extra: Record<string, string> = {}, now = ne
     주문번호: o.orderNo,
     제품: `${o.brand} ${o.modelName}`.slice(0, 60),
     종류: CATEGORY_LABEL[o.category],
-    금액: o.price != null ? formatWon(o.price) : "견적 후 안내",
+    금액: o.price != null ? formatWon(payAmount(o)!) : "견적 후 안내",
     계좌: o.price != null ? (bankNumber() ? bankAccount() : "앱에서 확인해 주세요") : "견적 후 안내",
     수거안내: o.price != null ? pickupGuide(o, now) : `${kindWords(o.category).check} 확인한 뒤 견적을 알려 드릴게요.`,
     수거일: o.pickupDate ? formatDay(o.pickupDate) : "",
@@ -70,7 +71,7 @@ export function orderVars(o: Order, extra: Record<string, string> = {}, now = ne
     작업: kindWords(o.category).work,
     확인대상: kindWords(o.category).check,
     보증종료: o.deliveredAt && hasWarranty(o.category) ? formatDay(new Date(warrantyEnds(o.deliveredAt).getTime() + 9 * 3600_000).toISOString().slice(0, 10)) : "",
-    환불안내: o.paidAt ? (o.refunded ? `결제하신 ${o.price != null ? formatWon(o.price) : "금액"}은 환불해 드렸어요.` : "결제 금액은 확인 후 환불해 드려요.") : "결제 전이라 따로 하실 일은 없어요.",
+    환불안내: o.paidAt ? (o.refunded ? `결제하신 ${o.price != null ? formatWon(payAmount(o)!) : "금액"}은 환불해 드렸어요.` : "결제 금액은 확인 후 환불해 드려요.") : "결제 전이라 따로 하실 일은 없어요.",
     링크: shortLink(o),
     ...extra,
   };
@@ -204,5 +205,14 @@ export async function notifyQuoteAnswered(q: QuoteRequest): Promise<void> {
     await pushToCustomer(q.customerId, { title: "견적이 도착했어요", body: `${q.category} 견적을 확인해 주세요.`, url: `${appUrl()}/quote` });
   } catch (e) {
     console.error("push failed quote answered", e);
+  }
+}
+
+/** 초대한 친구가 첫 이용을 마쳐서 쿠폰을 받았을 때 */
+export async function notifyReferrerCoupon(customerId: string, amount: number): Promise<void> {
+  try {
+    await pushToCustomer(customerId, { title: "친구 초대 쿠폰이 생겼어요", body: `초대한 친구가 첫 이용을 마쳐서 ${amount.toLocaleString("ko-KR")}원 할인 쿠폰을 드렸어요.`, url: `${appUrl()}/me` });
+  } catch (e) {
+    console.error("push failed referrer coupon", e);
   }
 }

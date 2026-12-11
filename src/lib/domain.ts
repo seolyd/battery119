@@ -126,8 +126,11 @@ export interface Order {
   items: OrderItem[];
   /** 결제 금액에 들어 있는 수거·배송비 */
   deliveryFee: number;
-  /** 고객 결제 금액. 목록 밖 모델은 견적 전까지 null */
+  /** 고객 결제 금액(할인 전). 목록 밖 모델은 견적 전까지 null */
   price: number | null;
+  /** 쿠폰 할인 금액. 입금할 금액은 payAmount(order) */
+  discount: number;
+  couponId: string | null;
   partnerCost: number | null;
   partnerId: string | null;
   status: OrderStatus;

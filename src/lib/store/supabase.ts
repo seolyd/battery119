@@ -5,6 +5,7 @@ import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
 import type { QuoteRequest } from "@/lib/quote";
 import type { TrafficEvent } from "@/lib/traffic";
+import type { Coupon } from "@/lib/coupon";
 import { UnitFullError, UnitTakenError, type Store } from "./types";
 
 // 운영 저장소. 서비스 롤 키로 서버에서만 접근한다 (테이블은 RLS로 외부 접근 차단).
@@ -68,6 +69,20 @@ async function withoutNew0013(row: Row, run: (row: Row) => PromiseLike<{ data: u
   return must(res);
 }
 
+const toCoupon = (r: Row): Coupon => ({
+  id: r.id as string,
+  customerId: r.customer_id as string,
+  dong: r.dong as string,
+  ho: r.ho as string,
+  kind: r.kind as Coupon["kind"],
+  amount: r.amount as number,
+  refId: (r.ref_id as string) ?? null,
+  orderId: (r.order_id as string) ?? null,
+  usedAt: (r.used_at as string) ?? null,
+  expiresAt: r.expires_at as string,
+  createdAt: r.created_at as string,
+});
+
 const toModel = (r: Row): Model => ({
   id: r.id as string,
   category: r.category as Model["category"],
@@ -99,6 +114,8 @@ const toOrder = (r: Row): Order => ({
   usageAge: (r.usage_age as string) ?? null,
   memo: (r.memo as string) ?? null,
   price: (r.price as number) ?? null,
+  discount: (r.discount as number) ?? 0,
+  couponId: (r.coupon_id as string) ?? null,
   partnerCost: (r.partner_cost as number) ?? null,
   partnerId: (r.partner_id as string) ?? null,
   status: r.status as Order["status"],
@@ -174,6 +191,10 @@ const snake: Record<string, string> = {
   accessToken: "access_token",
   kakaoLinkedAt: "kakao_linked_at",
   userAgent: "user_agent",
+  couponId: "coupon_id",
+  refId: "ref_id",
+  usedAt: "used_at",
+  expiresAt: "expires_at",
 };
 
 const toInquiry = (r: Row): Inquiry => ({
@@ -428,6 +449,41 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
         await db.from("traffic_events").select("source, kind, created_at").gte("created_at", sinceIso).order("created_at", { ascending: false }).limit(20000),
       ) as Row[];
       return rows.map((r) => ({ source: r.source as string, kind: r.kind as TrafficEvent["kind"], createdAt: r.created_at as string }));
+    },
+    async createCoupon(input) {
+      return toCoupon(must(await db.from("coupons").insert(toRow(input)).select().single()));
+    },
+    async listCoupons(opts) {
+      let q = db.from("coupons").select("*").order("created_at").limit(500);
+      if (opts.customerId) q = q.eq("customer_id", opts.customerId);
+      if (opts.unit) q = q.eq("dong", opts.unit.dong).eq("ho", opts.unit.ho);
+      if (opts.kind) q = q.eq("kind", opts.kind);
+      if (opts.refId) q = q.eq("ref_id", opts.refId);
+      return must(await q).map(toCoupon);
+    },
+    async claimCoupon(id, orderId) {
+      // 아직 안 쓴 쿠폰만 바꾼다 (두 번 눌러도 한 번만 쓰이게)
+      const rows = must(await db.from("coupons").update({ order_id: orderId, used_at: new Date().toISOString() }).eq("id", id).is("order_id", null).select("id")) as Row[];
+      return rows.length > 0;
+    },
+    async releaseCoupon(id) {
+      must(await db.from("coupons").update({ order_id: null, used_at: null }).eq("id", id));
+    },
+    async getRefCode(customerId) {
+      const r = must(await db.from("ref_codes").select("code").eq("customer_id", customerId).maybeSingle()) as Row | null;
+      return r ? (r.code as string) : null;
+    },
+    async createRefCode(customerId, code) {
+      const res = await db.from("ref_codes").insert({ code, customer_id: customerId });
+      if (res.error) {
+        if (res.error.code === "23505") return false;
+        throw new Error(res.error.message);
+      }
+      return true;
+    },
+    async findRefOwner(code) {
+      const r = must(await db.from("ref_codes").select("customer_id").eq("code", code).maybeSingle()) as Row | null;
+      return r ? (r.customer_id as string) : null;
     },
     async updateQuote(id, patch) {
       return toQuote(must(await db.from("quotes").update({ ...toRow(patch), updated_at: new Date().toISOString() }).eq("id", id).select().single()));

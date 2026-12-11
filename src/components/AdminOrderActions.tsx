@@ -59,6 +59,7 @@ function TransitionForm({
         <div className="inline">
           <label className="field">
             고객 결제 금액{order.deliveryFee > 0 ? ` (수거·배송비 ${order.deliveryFee.toLocaleString("ko-KR")}원 포함)` : ""}
+            {order.discount > 0 ? ` · 쿠폰 ${order.discount.toLocaleString("ko-KR")}원은 여기서 자동으로 빠져요 (정가로 적어 주세요)` : ""}
             <input
               name="price"
               inputMode="numeric"

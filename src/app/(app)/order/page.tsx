@@ -10,6 +10,8 @@ import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
 import { SERVICES_INTRO } from "@/lib/marketing";
 import { pickupChoices, VISIT_WINDOW } from "@/lib/schedule";
 import { getStore } from "@/lib/store";
+import { pickCoupon } from "@/lib/coupon";
+import { myCoupons } from "@/lib/couponServer";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +26,9 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
     store.listClosedDates(),
   ]);
   const c = session.customer;
+  const coupon = pickCoupon(await myCoupons(c.id));
   // 저장된 공동현관 비밀번호는 화면으로 보내지 않고, 있는지만 알려 준다
-  const profile = { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc, bank: bankAccount() };
+  const profile = { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc, bank: bankAccount(), coupon: coupon?.amount ?? 0 };
 
   if (kind === "knife") return <KnifeWizard pickupOptions={pickupChoices(new Date(), closed)} profile={profile} />;
 

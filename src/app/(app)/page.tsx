@@ -1,9 +1,12 @@
+import { payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { BrandLockup } from "@/components/BrandMark";
 import { KakaoChannelBox } from "@/components/KakaoChannel";
 import { ServiceTabs } from "@/components/ServiceTabs";
 import { MeLink, StatusBadge } from "@/components/ui";
 import { getSession, sessionCustomerId } from "@/lib/auth";
+import { CouponReminder, SignupPromo } from "@/components/SignupPromo";
+import { invitedByCookie, myCoupons } from "@/lib/couponServer";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { customerStepIndex, customerSteps, formatWon, isActive } from "@/lib/domain";
 import { ABOUT, BRAND, DISCLAIMER, HERO, SERVICES_INTRO } from "@/lib/marketing";
@@ -72,11 +75,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const store = getStore();
   const uid = await sessionCustomerId();
   // 로그인 확인과 주문 조회를 동시에 해서 DB 왕복을 한 번으로 줄인다
-  const [session, models, closed, myOrders] = await Promise.all([
+  const [session, models, closed, myOrders, coupons, invited] = await Promise.all([
     getSession(),
     store.listModels({ activeOnly: true }),
     store.listClosedDates(),
     uid ? store.listOrdersByCustomer(uid) : Promise.resolve([]),
+    uid ? myCoupons(uid) : Promise.resolve([]),
+    uid ? Promise.resolve(false) : invitedByCookie(),
   ]);
   const orders = session && session.userId === uid ? myOrders : [];
   const catalog = toCatalog(models);
@@ -132,7 +137,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                     <i style={{ width: `${pct}%` }} />
                   </div>
                   <span className="small muted">
-                    {o.status === "PAYMENT_PENDING" && o.price ? `${formatWon(o.price)} 입금을 기다리고 있어요` : null}
+                    {o.status === "PAYMENT_PENDING" && o.price ? `${formatWon(payAmount(o)!)} 입금을 기다리고 있어요` : null}
                     {o.status === "PAID" && o.pickupDate ? `${formatDay(o.pickupDate)} ${VISIT_WINDOW} 수거 예정` : null}
                     {o.status === "DELIVERY_SCHEDULED" && o.deliveryDate ? `${formatDay(o.deliveryDate)} ${VISIT_WINDOW} 배송 예정` : null}
                     {o.status === "REQUESTED" ? `${o.category === "knife" ? "칼을" : "모델을"} 확인하고 견적을 알려 드릴게요` : null}
@@ -169,6 +174,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               <span>연마 {formatWon(KNIFE_MIN_SUBTOTAL)}~</span>
             </Link>
           </div>
+          {session ? <CouponReminder coupons={session.userId === uid ? coupons : []} /> : <SignupPromo invited={invited} />}
         </section>
 
         <section className="block center">
