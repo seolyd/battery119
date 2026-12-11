@@ -11,6 +11,8 @@ import type { NewOrder } from "@/lib/store/types";
 import { notifyAdminOrder, notifyOrder } from "@/lib/notify";
 import { getStore } from "@/lib/store";
 import { pickupChoices } from "@/lib/schedule";
+import { isValidPhone, normalizePhone } from "@/lib/phone";
+import { samePhone } from "@/lib/accounts";
 
 export interface SubmitResult {
   error?: string;
@@ -49,6 +51,14 @@ async function place(rawDoorCode: string, rawPickupDate: string, build: (custome
     if (!doorCode && !customer.doorCodeEnc) throw new RuleError("공동현관 비밀번호를 적어 주세요.", "pickup");
     if (doorCode.length > 30) throw new RuleError("공동현관 비밀번호가 너무 길어요.", "pickup");
     const draft = await build(customer);
+    // 같은 동·호수라도 번호가 다르면 다른 회원이다. 안내는 반드시 신청한 사람 번호로 가게 계정 번호를 쓴다
+    if (isValidPhone(customer.phone ?? "")) {
+      draft.phone = normalizePhone(customer.phone!);
+    } else {
+      const family = await store.listCustomersByUnit(customer.dong, customer.ho);
+      if (family.some((x) => x.id !== customer.id && samePhone(x.phone, draft.phone)))
+        throw new RuleError("같은 집의 다른 가족이 이 번호로 가입했어요. 본인 휴대폰 번호를 적어 주세요.", "pickup");
+    }
     // 견적이 필요 없는 신청은 고객이 고른 수거일을 받는다 (견적 신청은 입금할 때 정한다)
     if (draft.status !== "REQUESTED") {
       const choices = pickupChoices(new Date(), await store.listClosedDates());

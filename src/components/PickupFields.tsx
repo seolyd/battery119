@@ -75,12 +75,23 @@ export function PickupFields({
           <span className="small">암호화해서 저장하고, 수거·배송하는 운영자만 확인해요.</span>
         </label>
       )}
-      <label className="field">
-        연락처
-        <input type="tel" inputMode="tel" placeholder="010-1234-5678" value={phone} maxLength={16} onChange={(e) => onChange({ phone: e.target.value })} />
-        {phone.trim() && !isValidPhone(phone) && <span className="small" style={{ color: "var(--danger)" }}>휴대폰 번호 10~11자리를 적어 주세요.</span>}
-        <span className="small">입금 안내, 수거·배송 일정을 알려 드릴 때 써요. 다른 곳에 보이지 않아요.</span>
-      </label>
+      {isValidPhone(profile.phone) ? (
+        // 같은 집에 가족이 따로 가입할 수 있어서, 연락처는 로그인한 계정 번호로만 받는다
+        <div className="card flat">
+          <div className="row">
+            <span className="small muted">연락처 (내 계정 번호)</span>
+            <b className="mono">{profile.phone}</b>
+          </div>
+          <span className="small muted">입금 안내와 수거·배송 일정을 이 번호로 알려 드려요. 번호를 바꾸려면 &lsquo;내 정보&rsquo;에서 바꿔 주세요.</span>
+        </div>
+      ) : (
+        <label className="field">
+          연락처
+          <input type="tel" inputMode="tel" placeholder="010-1234-5678" value={phone} maxLength={16} onChange={(e) => onChange({ phone: e.target.value })} />
+          {phone.trim() && !isValidPhone(phone) && <span className="small" style={{ color: "var(--danger)" }}>휴대폰 번호 10~11자리를 적어 주세요.</span>}
+          <span className="small">입금 안내, 수거·배송 일정을 알려 드릴 때 써요. 내 계정 번호로도 저장돼요.</span>
+        </label>
+      )}
       {afterQuote ? (
         <div className="card accent">
           <div className="row">

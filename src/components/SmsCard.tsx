@@ -17,6 +17,7 @@ export function SmsCard({
   text,
   pushNote,
   kakao,
+  family = 1,
 }: {
   orderId: string;
   event: NotifyEvent;
@@ -26,7 +27,10 @@ export function SmsCard({
   text: string;
   pushNote: string;
   kakao: { configured: boolean; linked: boolean };
+  /** 이 동·호수에 가입한 회원 수. 2명 이상이면 번호로 사람을 확인해야 한다 */
+  family?: number;
 }) {
+  const last4 = phone.replace(/\D/g, "").slice(-4);
   const [body, setBody] = useState(text);
   const [copied, setCopied] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -82,7 +86,11 @@ export function SmsCard({
             {smsButton(false)}
           </div>
           <span className="small muted">
-            카카오톡 채널 관리자 앱에서 <b>{unit}</b> 채팅방을 열고 붙여 넣어 보내세요. 내 번호가 보이지 않아요. 문자는 내 번호가 보이니 카톡이 안 될 때만 쓰세요.
+            카카오톡 채널 관리자 앱에서 <b>{unit}</b> 채팅방을 열고 붙여 넣어 보내세요.{" "}
+            <b>
+              보내기 전에 그 채팅방 고객이 알려 준 번호 뒷자리가 {last4}인지 꼭 확인하세요.
+            </b>
+            {family > 1 ? ` 이 집에는 회원이 ${family}명이라 동·호수만으로는 사람을 구분할 수 없어요.` : ""} 확실하지 않으면 문자로 보내세요.
           </span>
         </>
       ) : (
@@ -96,7 +104,7 @@ export function SmsCard({
           <span className="small muted">
             {opened ? "문자 앱이 열렸어요. 전송을 눌렀는지 확인해 주세요. " : ""}
             <b>받는 사람에게 내 휴대폰 번호가 보여요.</b>
-            {kakao.configured ? " 고객이 카카오톡 채널에 동·호수를 보내 오면 아래에서 '카톡 연결됨'을 켜세요. 그다음부터는 번호 없이 카톡으로 보내요." : ""}
+            {kakao.configured ? ` 고객이 카카오톡 채널에 동·호수와 번호 뒷자리(${last4})를 보내 오면 아래에서 '카톡 연결됨'을 켜세요. 그다음부터는 카톡으로 보내요.` : ""}
           </span>
         </>
       )}
@@ -113,7 +121,7 @@ export function SmsCard({
               start(() => setKakaoLinked(orderId, on));
             }}
           />
-          카톡 연결됨 ({unit} 고객이 카카오톡 채널에 말을 걸어 왔어요)
+          카톡 연결됨 ({unit} · 번호 뒷자리 {last4} 고객이 카카오톡 채널에 말을 걸어 왔어요)
         </label>
       )}
     </section>

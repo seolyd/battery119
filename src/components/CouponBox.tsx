@@ -35,7 +35,7 @@ export function CouponBox({ coupons, inviteUrl }: { coupons: Coupon[]; inviteUrl
         <section className="card accent" aria-label="친구 초대">
           <b>친구 초대하고 {formatWon(COUPON_AMOUNT)} 받기</b>
           <span className="small">
-            이 링크로 가입한 이웃은 쿠폰 {formatWon(COUPON_AMOUNT * 2)}을 받아요. 그 이웃이 첫 이용을 마치면 저도 {formatWon(COUPON_AMOUNT)} 쿠폰을 받아요.
+            이 링크로 가입한 이웃은 {formatWon(COUPON_AMOUNT)} 쿠폰 2장을 받아요 (신청 한 건에 한 장씩). 그 이웃이 첫 이용을 마치면 저도 {formatWon(COUPON_AMOUNT)} 쿠폰을 받아요.
           </span>
           <InviteShare url={inviteUrl} />
           <span className="small muted">

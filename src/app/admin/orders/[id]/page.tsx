@@ -1,3 +1,4 @@
+import { samePhone } from "@/lib/accounts";
 import { payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,7 +29,11 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
     store.listNotifications({ orderId: id }),
   ]);
   if (!order) notFound();
-  const [customer, pushSubs] = await Promise.all([store.getCustomer(order.customerId), store.listPushSubscriptions({ customerId: order.customerId })]);
+  const [customer, pushSubs, family] = await Promise.all([
+    store.getCustomer(order.customerId),
+    store.listPushSubscriptions({ customerId: order.customerId }),
+    store.listCustomersByUnit(order.dong, order.ho),
+  ]);
   const pushDevices = pushSubs.length;
   const sms = smsDraft(order, events);
   // 이 상태 알림을 웹 푸시로 이미 보냈는지
@@ -62,7 +67,8 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           event={sms.event}
           eventName={TEMPLATES[sms.event].name}
           phone={sms.phone}
-          unit={`${order.dong}동 ${order.ho}호`}
+          unit={`${order.dong}동 ${order.ho}호${customer?.name ? ` ${customer.name}` : ""}`}
+          family={family.length}
           text={sms.text}
           kakao={{ configured: !!kakaoChannelUrl(), linked: !!customer?.kakaoLinkedAt }}
           pushNote={
@@ -144,7 +150,19 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                 파크리오 {order.dong}동 {order.ho}호
               </dd>
               <dt>연락처</dt>
-              <dd className="mono">{order.phone}</dd>
+              <dd className="mono">
+                {order.phone}
+                {customer?.phone && !samePhone(customer.phone, order.phone) && (
+                  <span className="small" style={{ color: "var(--danger)", display: "block" }}>
+                    지금 계정 번호는 {customer.phone}예요. 보내기 전에 확인하세요.
+                  </span>
+                )}
+                {family.length > 1 && (
+                  <span className="small muted" style={{ display: "block" }}>
+                    이 집 회원 {family.length}명 · 번호로 구분해요
+                  </span>
+                )}
+              </dd>
               <dt>공동현관</dt>
               <dd>
                 <DoorCode customerId={order.customerId} />

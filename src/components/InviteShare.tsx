@@ -5,7 +5,7 @@ import { useState } from "react";
 /** 친구 초대 링크 보내기: 휴대폰 공유 창(카카오톡 등)이 있으면 그걸로, 없으면 복사 */
 export function InviteShare({ url }: { url: string }) {
   const [done, setDone] = useState("");
-  const text = "우리 파크리오 생활케어예요. 이 링크로 가입하면 할인 쿠폰 10,000원을 받아요.";
+  const text = "우리 파크리오 생활케어예요. 이 링크로 가입하면 5,000원 할인 쿠폰 2장을 받아요. (신청 한 건에 한 장씩)";
   return (
     <div className="stack" style={{ gap: 8 }}>
       <b id="invite-link" className="mono invite-link">

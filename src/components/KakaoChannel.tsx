@@ -11,7 +11,7 @@ export function KakaoChannelBox({ variant = "full" }: { variant?: "full" | "chat
     <div className="card flat" style={{ gap: 10 }}>
       <b>💬 카카오톡으로도 문의할 수 있어요</b>
       <span className="small muted">
-        앱 문의와 카카오톡 채널, 둘 다 가능해요. 편한 쪽으로 남겨 주세요.
+        앱 문의와 카카오톡 채널, 둘 다 가능해요. 편한 쪽으로 남겨 주세요. 카카오톡으로 처음 말을 거실 때는 <b>동·호수와 휴대폰 번호 뒷자리 4개</b>를 함께 보내 주세요. 같은 집 가족과 구분하려고요.
         {variant === "full" && " 채널을 추가하면 공지도 받아 볼 수 있어요."}
       </span>
       <a className="btn" href={chat} target="_blank" rel="noopener noreferrer" style={KAKAO_STYLE}>
