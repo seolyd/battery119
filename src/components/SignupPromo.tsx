@@ -4,12 +4,11 @@ import { formatWon } from "@/lib/domain";
 
 /** 가입 전: 가입 쿠폰 안내 (초대 링크로 왔으면 초대 쿠폰까지) */
 export function SignupPromo({ invited, link = true }: { invited: boolean; link?: boolean }) {
-  const total = invited ? COUPON_AMOUNT * 2 : COUPON_AMOUNT;
   const body = (
     <>
-      <b>{invited ? "이웃의 초대로 오셨네요!" : "지금 가입하면"} 할인 쿠폰 {formatWon(total)}</b>
+      <b>{invited ? `이웃의 초대로 오셨네요! ${formatWon(COUPON_AMOUNT)} 쿠폰 2장` : `지금 가입하면 ${formatWon(COUPON_AMOUNT)} 할인 쿠폰`}</b>
       <span>
-        {invited ? `가입 쿠폰 ${formatWon(COUPON_AMOUNT)} + 초대 쿠폰 ${formatWon(COUPON_AMOUNT)}` : `첫 신청에 ${formatWon(COUPON_AMOUNT)} 할인`}
+        {invited ? `가입 쿠폰 1장 + 초대 쿠폰 1장 · 신청할 때마다 한 장씩 ${formatWon(COUPON_AMOUNT)} 할인` : `첫 신청에 ${formatWon(COUPON_AMOUNT)} 할인`}
       </span>
       <span className="small muted">
         집(동·호수)마다 한 번 · 신청 한 건에 한 장 · 받은 날부터 {COUPON_DAYS}일
