@@ -406,9 +406,15 @@ export function OrderWizard({
                 <span>품질검사·6개월 보증</span>
                 <span>포함</span>
               </div>
+              {!!profile.coupon && (
+                <div className="m">
+                  <span>쿠폰 할인</span>
+                  <span>-{formatWon(profile.coupon)}</span>
+                </div>
+              )}
               <div className="tot">
                 <span>결제 금액</span>
-                <span>{price != null ? formatWon(price) : "견적 후 안내"}</span>
+                <span>{price != null ? formatWon(Math.max(0, price - (profile.coupon ?? 0))) : "견적 후 안내"}</span>
               </div>
             </div>
             <div className="bill">

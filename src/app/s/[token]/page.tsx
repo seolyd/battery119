@@ -1,3 +1,4 @@
+import { payAmount } from "@/lib/coupon";
 import type { Metadata } from "next";
 import { bankAccount, bankNumber } from "@/lib/bank";
 import { notFound } from "next/navigation";
@@ -64,7 +65,7 @@ export default async function EasyOrder({ params }: { params: Promise<{ token: s
               {bank}
             </b>
             <span className="easy-label">보내실 돈</span>
-            <b className="easy-amount">{formatWon(order.price)}</b>
+            <b className="easy-amount">{formatWon(payAmount(order)!)}</b>
             <CopyButton text={bankNumber()} label="계좌번호 복사하기" />
           </section>
         )}

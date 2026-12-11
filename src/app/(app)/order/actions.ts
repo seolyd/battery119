@@ -1,5 +1,6 @@
 "use server";
 
+import { applyCoupon } from "@/lib/couponServer";
 import { countFromCookie } from "@/lib/trafficServer";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
@@ -54,7 +55,8 @@ async function place(rawDoorCode: string, rawPickupDate: string, build: (custome
       if (!choices.includes(rawPickupDate)) throw new RuleError("수거 날짜를 다시 골라 주세요. (낮 12시가 지나면 오늘은 고를 수 없어요)", "pickup");
       draft.pickupDate = rawPickupDate;
     }
-    const order = await store.createOrder(draft);
+    // 쓸 수 있는 쿠폰이 있으면 자동으로 한 장 쓴다
+    const order = await applyCoupon(await store.createOrder(draft));
     await store.addEvent({ orderId: order.id, from: null, to: order.status, actor: "customer", note: "신청 접수" });
     await store.updateCustomer(customer.id, {
       phone: draft.phone,

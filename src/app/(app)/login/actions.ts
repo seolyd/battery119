@@ -1,5 +1,6 @@
 "use server";
 
+import { issueSignupCoupons } from "@/lib/couponServer";
 import { countFromCookie } from "@/lib/trafficServer";
 import { redirect } from "next/navigation";
 import { clearSession, clientIp, safeNext, setSession } from "@/lib/auth";
@@ -108,6 +109,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     });
     uid = c.id;
     await countFromCookie("signup");
+    await issueSignupCoupons(c);
   } catch (e) {
     if (e instanceof LoginError) return { ...keep, error: e.message };
     if (isUnitTaken(e)) return { ...keep, error: taken };

@@ -1,3 +1,4 @@
+import { payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui";
 import { formatWon, PAYMENT_REPORT_NOTE, type Order } from "@/lib/domain";
@@ -132,7 +133,7 @@ export default async function AdminToday() {
                       </>
                     )}
                   </span>
-                  <b className="mono">{o.price != null ? formatWon(o.price) : "-"}</b>
+                  <b className="mono">{o.price != null ? formatWon(payAmount(o)!) : "-"}</b>
                 </Link>
               ))
             ) : (

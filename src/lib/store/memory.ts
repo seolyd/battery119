@@ -4,6 +4,7 @@ import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
 import type { QuoteRequest } from "@/lib/quote";
 import type { TrafficEvent } from "@/lib/traffic";
+import type { Coupon } from "@/lib/coupon";
 import seedModels from "@/data/models.json";
 import { seoulToday } from "@/lib/schedule";
 import { phoneDigits as digits } from "@/lib/phone";
@@ -30,6 +31,8 @@ interface Db {
   market: Map<string, MarketPost>;
   quotes: Map<string, QuoteRequest>;
   traffic: TrafficEvent[];
+  coupons: Coupon[];
+  refCodes: Map<string, string>;
 }
 
 type SeedModel = Omit<Model, "partnerId" | "active"> & { active?: boolean };
@@ -69,6 +72,8 @@ export function createMemoryDb(): Db {
     ),
     quotes: new Map(),
     traffic: [],
+    coupons: [],
+    refCodes: new Map(),
   };
 }
 
@@ -161,6 +166,8 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
         deliveryDate: null,
         deliveredAt: null,
         refunded: false,
+        discount: 0,
+        couponId: null,
         createdAt: now(),
         updatedAt: now(),
       };
@@ -325,6 +332,46 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
     },
     async listTrafficEvents(sinceIso) {
       return clone(db.traffic.filter((e) => e.createdAt >= sinceIso));
+    },
+
+    async createCoupon(input) {
+      const c: Coupon = { ...input, id: randomUUID(), orderId: null, usedAt: null, createdAt: now() };
+      db.coupons.push(c);
+      return clone(c);
+    },
+    async listCoupons(opts) {
+      return clone(
+        db.coupons.filter(
+          (c) =>
+            (!opts.customerId || c.customerId === opts.customerId) &&
+            (!opts.unit || (c.dong === opts.unit.dong && c.ho === opts.unit.ho)) &&
+            (!opts.kind || c.kind === opts.kind) &&
+            (!opts.refId || c.refId === opts.refId),
+        ),
+      );
+    },
+    async claimCoupon(id, orderId) {
+      const c = db.coupons.find((x) => x.id === id);
+      if (!c || c.orderId) return false;
+      c.orderId = orderId;
+      c.usedAt = now();
+      return true;
+    },
+    async releaseCoupon(id) {
+      const c = db.coupons.find((x) => x.id === id);
+      if (c) Object.assign(c, { orderId: null, usedAt: null });
+    },
+    async getRefCode(customerId) {
+      for (const [code, owner] of db.refCodes) if (owner === customerId) return code;
+      return null;
+    },
+    async createRefCode(customerId, code) {
+      if (db.refCodes.has(code)) return false;
+      db.refCodes.set(code, customerId);
+      return true;
+    },
+    async findRefOwner(code) {
+      return db.refCodes.get(code) ?? null;
     },
     async updateQuote(id, patch) {
       const q = db.quotes.get(id);

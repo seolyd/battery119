@@ -6,12 +6,16 @@ import { KakaoChannelBox } from "@/components/KakaoChannel";
 import { requireUser } from "@/lib/auth";
 import { pushKeys } from "@/lib/push";
 import { logout } from "../login/actions";
+import { CouponBox } from "@/components/CouponBox";
+import { myCoupons, myRefCode } from "@/lib/couponServer";
+import { appUrl } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 
 export default async function Me() {
   const session = await requireUser("/me");
   const c = session.customer;
+  const [coupons, code] = await Promise.all([myCoupons(c.id), myRefCode(c.id)]);
 
   return (
     <>
@@ -23,6 +27,7 @@ export default async function Me() {
             파크리오 {c.dong}동 {c.ho}호
           </b>
         </div>
+        <CouponBox coupons={coupons} inviteUrl={code ? `${appUrl()}/r/${code}` : null} />
         <PushOptIn publicKey={pushKeys()?.publicKey ?? null} />
         <ProfileForm name={c.name ?? ""} phone={c.phone ?? ""} hasDoorCode={!!c.doorCodeEnc} />
         <KakaoChannelBox />

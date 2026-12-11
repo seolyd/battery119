@@ -9,6 +9,7 @@ import { STATUS_LABEL, type NotifyEvent, type Order, type OrderStatus } from "@/
 import { RuleError, transitionPatch } from "@/lib/orderRules";
 import { notifyOrder } from "@/lib/notify";
 import { getStore } from "@/lib/store";
+import { returnCoupon, rewardReferrer } from "@/lib/couponServer";
 
 export interface ActionState {
   error?: string;
@@ -73,6 +74,8 @@ export async function changeStatus(orderId: string, _: ActionState, formData: Fo
     const updated = await store.updateOrder(order.id, patch);
     const note = String(formData.get("note") ?? "").trim() || null;
     await store.addEvent({ orderId: order.id, from: order.status, to, actor: "admin", note });
+    if (to === "CANCELED") await returnCoupon(updated);
+    if (to === "DELIVERED") await rewardReferrer(updated);
     const event = customerEventFor(order, to);
     if (event) await notifyOrder(event, updated);
   } catch (e) {

@@ -1,3 +1,4 @@
+import { payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { AppBar, StatusBadge, toSeoulDate } from "@/components/ui";
 import { requireUser, sessionCustomerId } from "@/lib/auth";
@@ -39,7 +40,7 @@ export default async function Orders() {
                 </span>
                 <span className="pr">
                   <StatusBadge status={o.status} kind={o.category} />
-                  <small>{o.price != null ? formatWon(o.price) : "견적 전"}</small>
+                  <small>{o.price != null ? formatWon(payAmount(o)!) : "견적 전"}</small>
                 </span>
               </Link>
             ))}

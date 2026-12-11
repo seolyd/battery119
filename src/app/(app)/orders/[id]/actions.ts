@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { CUSTOMER_CANCELABLE, inWarranty, PAYMENT_REPORT_NOTE } from "@/lib/domain";
 import { notifyAdminPaymentReported } from "@/lib/notify";
 import { getStore } from "@/lib/store";
+import { returnCoupon } from "@/lib/couponServer";
 
 async function ownOrder(orderId: string) {
   const session = await getSession();
@@ -19,6 +20,7 @@ export async function cancelOrder(orderId: string) {
   if (!CUSTOMER_CANCELABLE.includes(order.status)) throw new Error("수거가 시작된 주문은 카카오톡 상담으로 취소해 주세요.");
   const store = getStore();
   await store.updateOrder(order.id, { status: "CANCELED" });
+  await returnCoupon(order);
   await store.addEvent({ orderId: order.id, from: order.status, to: "CANCELED", actor: "customer", note: "고객 취소" });
   revalidatePath(`/orders/${order.id}`);
 }

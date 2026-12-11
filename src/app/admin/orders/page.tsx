@@ -1,3 +1,4 @@
+import { payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { StatusBadge, toSeoulDate } from "@/components/ui";
 import { formatWon, PAYMENT_REPORT_NOTE, STATUS_LABEL, type OrderStatus } from "@/lib/domain";
@@ -48,7 +49,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                 {o.ho}호 · <span className="mono">{o.orderNo}</span>
               </span>
               <b className="mono" style={{ color: "var(--fg)" }}>
-                {o.price != null ? formatWon(o.price) : "견적 전"}
+                {o.price != null ? formatWon(payAmount(o)!) : "견적 전"}
               </b>
             </div>
             <div className="meta">

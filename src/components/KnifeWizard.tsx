@@ -215,9 +215,15 @@ export function KnifeWizard({ pickupOptions, profile }: { pickupOptions: string[
                 <span>수거·배송</span>
                 <span>{formatWon(q.deliveryFee)}</span>
               </div>
+              {!!profile.coupon && (
+                <div className="m">
+                  <span>쿠폰 할인</span>
+                  <span>-{formatWon(profile.coupon)}</span>
+                </div>
+              )}
               <div className="tot">
                 <span>결제 금액</span>
-                <span>{totalText}</span>
+                <span>{q.count && profile.coupon ? (q.needsQuote ? `${formatWon(q.total)}부터 (쿠폰 할인 전)` : formatWon(Math.max(0, q.total - profile.coupon))) : totalText}</span>
               </div>
             </div>
             {conditions.length > 0 && (

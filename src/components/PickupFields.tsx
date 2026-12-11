@@ -10,6 +10,8 @@ export interface Profile {
   hasDoorCode: boolean;
   /** 입금 계좌 안내 문장 */
   bank: string;
+  /** 자동으로 쓰일 쿠폰 금액 (없으면 0) */
+  coupon?: number;
 }
 
 export interface PickupState {

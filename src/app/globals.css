@@ -777,3 +777,12 @@ html, body { overflow-x: clip; }
 .tr-table th { font-size: 13px; color: var(--muted); font-weight: 600; }
 .tr-table tr:last-child td { border-bottom: 0; }
 .tr-link { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+
+/* ---------- 쿠폰·친구 초대 ---------- */
+.coupon-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.coupon-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px dashed var(--accent); border-radius: 10px; background: var(--accent-soft); }
+.coupon-list b { font-size: 18px; color: var(--accent); }
+.invite-link { display: block; font-size: 14px; padding: 10px 12px; border-radius: 10px; background: var(--sunk); word-break: break-all; user-select: all; }
+.promo { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--leaf-soft); border: 1.5px solid var(--leaf); text-align: center; }
+.promo b { font-size: 19px; color: var(--leaf); }
+.promo span { font-size: 14px; color: var(--fg); }

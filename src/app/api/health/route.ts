@@ -51,6 +51,11 @@ export async function GET() {
       const r15 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
         .from("traffic_events").select("id").limit(1);
       if (r15.error) problems.push(`유입 경로 DB 변경(0015) 실행 필요: ${r15.error.message}`);
+      const r16 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+        .from("coupons").select("id").limit(1);
+      const r16b = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+        .from("orders").select("discount, coupon_id").limit(1);
+      if (r16.error || r16b.error) problems.push(`할인 쿠폰 DB 변경(0016) 실행 필요: ${(r16.error ?? r16b.error)!.message}`);
     } catch (e) {
       problems.push(`DB 점검 실패: ${short(e)}`);
     }

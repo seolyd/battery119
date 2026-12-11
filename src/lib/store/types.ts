@@ -13,10 +13,11 @@ import type {
 import type { MarketPost, MarketPostPatch, NewMarketPost } from "@/lib/market";
 import type { NewQuoteRequest, QuotePatch, QuoteRequest, QuoteStatus } from "@/lib/quote";
 import type { TrafficEvent } from "@/lib/traffic";
+import type { Coupon, CouponKind, NewCoupon } from "@/lib/coupon";
 
 export type NewOrder = Omit<
   Order,
-  "id" | "orderNo" | "accessToken" | "createdAt" | "updatedAt" | "paidAt" | "pickupDate" | "deliveryDate" | "deliveredAt" | "refunded" | "depositorName" | "partnerId"
+  "id" | "orderNo" | "accessToken" | "createdAt" | "updatedAt" | "paidAt" | "pickupDate" | "deliveryDate" | "deliveredAt" | "refunded" | "depositorName" | "partnerId" | "discount" | "couponId"
 > & { partnerId?: string | null; /** 고객이 고른 수거일 */ pickupDate?: string | null };
 
 export type OrderPatch = Partial<
@@ -34,6 +35,8 @@ export type OrderPatch = Partial<
     | "depositorName"
     | "memo"
     | "modelName"
+    | "discount"
+    | "couponId"
   >
 >;
 
@@ -135,4 +138,17 @@ export interface Store {
   /** 유입 경로 (?from=출처) 기록 */
   addTrafficEvent(e: Omit<TrafficEvent, "createdAt">): Promise<void>;
   listTrafficEvents(sinceIso: string): Promise<TrafficEvent[]>;
+
+  /** 할인 쿠폰. 조건을 하나 이상 줘야 한다. 오래된 순 */
+  createCoupon(input: NewCoupon): Promise<Coupon>;
+  listCoupons(opts: { customerId?: string; unit?: { dong: string; ho: string }; kind?: CouponKind; refId?: string }): Promise<Coupon[]>;
+  /** 아직 안 쓴 쿠폰을 이 주문에 쓴다. 그새 다른 주문에 쓰였으면 false */
+  claimCoupon(id: string, orderId: string): Promise<boolean>;
+  /** 주문이 취소되면 쿠폰을 되돌려 준다 */
+  releaseCoupon(id: string): Promise<void>;
+  /** 친구 초대 코드 */
+  getRefCode(customerId: string): Promise<string | null>;
+  /** 같은 코드가 이미 있으면 false */
+  createRefCode(customerId: string, code: string): Promise<boolean>;
+  findRefOwner(code: string): Promise<string | null>;
 }
