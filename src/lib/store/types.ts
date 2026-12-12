@@ -82,6 +82,8 @@ export interface Store {
   /** 계정 삭제 (비밀번호를 잊은 고객이 다시 가입할 수 있게). 주문 기록은 남기고 로그인만 막는다 */
   releaseCustomer(id: string): Promise<void>;
   listCustomers(ids: string[]): Promise<Customer[]>;
+  /** 관리자 회원 관리: 삭제하지 않은 모든 회원 */
+  listAllCustomers(): Promise<Customer[]>;
 
   listModels(opts?: { activeOnly?: boolean }): Promise<Model[]>;
   getModel(id: string): Promise<Model | null>;

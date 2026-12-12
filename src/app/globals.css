@@ -255,7 +255,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 16px 16px 24px;
   display: flex; flex-direction: column; gap: 16px;
 }
-.admin-tabbar { grid-template-columns: repeat(7, 1fr); z-index: 10; }
+.admin-tabbar { grid-template-columns: repeat(8, 1fr); z-index: 10; }
 .tab-ico { position: relative; display: inline-flex; }
 .tab-ico svg { width: 24px; height: 24px; }
 .tab-badge { position: absolute; top: -6px; right: -12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger, #d33); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
@@ -786,3 +786,18 @@ html, body { overflow-x: clip; }
 .promo { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--leaf-soft); border: 1.5px solid var(--leaf); text-align: center; }
 .promo b { font-size: 19px; color: var(--leaf); }
 .promo span { font-size: 14px; color: var(--fg); }
+
+/* ---------- 관리자 회원 관리 ---------- */
+.mem-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mem-stats > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
+.mem-stats span { font-size: 12.5px; color: var(--muted); }
+.mem-stats b { font-size: 20px; }
+.mem-stats small { font-size: 12px; color: var(--muted); }
+.mem-search { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; }
+.mem-search select, .mem-search input { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: var(--surface); color: var(--fg); }
+.mem-unit { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.mem-unit:last-child { border-bottom: 0; padding-bottom: 0; }
+.mem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mem-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--sunk); }
+.mem-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mem-side { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
