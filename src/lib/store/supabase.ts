@@ -249,6 +249,11 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
       const r = must(await db.from("customers").select("*").eq("id", id).maybeSingle());
       return r && !r.deleted_at ? toCustomer(r) : null;
     },
+    async listAllCustomers() {
+      return (must(await db.from("customers").select("*").order("created_at", { ascending: false }).limit(10000)) as Row[])
+        .filter((r) => !r.deleted_at)
+        .map(toCustomer);
+    },
     async listCustomersByUnit(dong, ho) {
       // 삭제된 계정은 뺀다 (deleted_at 열은 0010 변경 후에 생긴다)
       return (must(await db.from("customers").select("*").eq("dong", dong).eq("ho", ho).order("created_at")) as Row[])

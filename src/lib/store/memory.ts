@@ -87,6 +87,9 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
       const c = db.customers.get(id);
       return c && !db.released.has(id) ? clone(c) : null;
     },
+    async listAllCustomers() {
+      return live().map(clone);
+    },
     async listCustomersByUnit(dong, ho) {
       return live()
         .filter((x) => x.dong === dong && x.ho === ho)
