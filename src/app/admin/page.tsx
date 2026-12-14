@@ -7,6 +7,8 @@ import { PushOptIn } from "@/components/PushOptIn";
 import { pushKeys } from "@/lib/push";
 import { smsDraft } from "@/lib/sms";
 import { getStore } from "@/lib/store";
+import { since } from "@/lib/members";
+import { summarizeViews } from "@/lib/pageviews";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,13 @@ const STALE_DAYS = 5;
 export default async function AdminToday() {
   const store = getStore();
   const today = seoulToday();
-  const [orders, closed, openInquiries] = await Promise.all([store.listOrders(), store.listClosedDates(), store.listInquiries({ status: "open" })]);
+  const [orders, closed, openInquiries, todayViews] = await Promise.all([
+    store.listOrders(),
+    store.listClosedDates(),
+    store.listInquiries({ status: "open" }),
+    store.listPageViews(since(1)).catch(() => null),
+  ]);
+  const pv = todayViews ? summarizeViews(todayViews) : null;
 
   const pickups = orders.filter((o) => (o.status === "PAID" || o.status === "AS_REQUESTED") && (!o.pickupDate || o.pickupDate <= today)).sort(byDong);
   const deliveries = orders.filter((o) => o.status === "DELIVERY_SCHEDULED" && o.deliveryDate && o.deliveryDate <= today).sort(byDong);
@@ -76,6 +84,22 @@ export default async function AdminToday() {
         </Link>
       </div>
 
+      <Link className="pv-card" href="/admin/stats">
+        <span className="pv-title">📊 오늘 방문</span>
+        {pv ? (
+          <>
+            <span>
+              방문자 <b>{pv.visitors}</b>명
+            </span>
+            <span>
+              페이지뷰 <b>{pv.views}</b>
+            </span>
+          </>
+        ) : (
+          <span className="small muted">0017 SQL 실행 필요</span>
+        )}
+        <span className="pv-more">자세히 ›</span>
+      </Link>
       <Link className="btn ghost" href="/admin/traffic">
         📈 유입 경로 보기 (광고·포스터 효과)
       </Link>

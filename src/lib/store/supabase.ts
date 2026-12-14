@@ -5,6 +5,7 @@ import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
 import type { QuoteRequest } from "@/lib/quote";
 import type { TrafficEvent } from "@/lib/traffic";
+import type { PageView } from "@/lib/pageviews";
 import type { Coupon } from "@/lib/coupon";
 import { UnitFullError, UnitTakenError, type Store } from "./types";
 
@@ -454,6 +455,34 @@ export function createSupabaseStore(client?: SupabaseClient): Store {
         await db.from("traffic_events").select("source, kind, created_at").gte("created_at", sinceIso).order("created_at", { ascending: false }).limit(20000),
       ) as Row[];
       return rows.map((r) => ({ source: r.source as string, kind: r.kind as TrafficEvent["kind"], createdAt: r.created_at as string }));
+    },
+    async addPageView(v) {
+      must(await db.from("page_views").insert({ path: v.path, vid: v.vid, ref: v.ref, device: v.device, member: v.member }));
+    },
+    async listPageViews(sinceIso) {
+      // Supabase 는 한 번에 1000줄까지만 준다 → 1000줄씩 나눠 읽는다 (최대 5만)
+      const rows: Row[] = [];
+      for (let from = 0; from < 50000; from += 1000) {
+        const page = must(
+          await db
+            .from("page_views")
+            .select("path, vid, ref, device, member, created_at")
+            .gte("created_at", sinceIso)
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: false })
+            .range(from, from + 999),
+        ) as Row[];
+        rows.push(...page);
+        if (page.length < 1000) break;
+      }
+      return rows.map((r) => ({
+        path: r.path as string,
+        vid: r.vid as string,
+        ref: (r.ref as string) ?? null,
+        device: r.device as PageView["device"],
+        member: !!r.member,
+        createdAt: r.created_at as string,
+      }));
     },
     async createCoupon(input) {
       return toCoupon(must(await db.from("coupons").insert(toRow(input)).select().single()));

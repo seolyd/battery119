@@ -12,6 +12,7 @@ import { kakaoChatUrl } from "@/lib/kakao";
 import { pushKeys } from "@/lib/push";
 import { getStore } from "@/lib/store";
 import { isAccessToken } from "@/lib/token";
+import { PageViewBeacon } from "@/components/PageViewBeacon";
 import { continueOnThisPhone } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -122,6 +123,7 @@ export default async function EasyOrder({ params }: { params: Promise<{ token: s
 
         <p className="easy-foot">문자에 있는 링크를 누르면 언제든 이 화면을 다시 볼 수 있어요. 따로 기억하실 필요 없어요.</p>
       </main>
+      <PageViewBeacon />
     </div>
   );
 }
