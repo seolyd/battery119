@@ -13,6 +13,7 @@ import type {
 import type { MarketPost, MarketPostPatch, NewMarketPost } from "@/lib/market";
 import type { NewQuoteRequest, QuotePatch, QuoteRequest, QuoteStatus } from "@/lib/quote";
 import type { TrafficEvent } from "@/lib/traffic";
+import type { PageView } from "@/lib/pageviews";
 import type { Coupon, CouponKind, NewCoupon } from "@/lib/coupon";
 
 export type NewOrder = Omit<
@@ -140,6 +141,10 @@ export interface Store {
   /** 유입 경로 (?from=출처) 기록 */
   addTrafficEvent(e: Omit<TrafficEvent, "createdAt">): Promise<void>;
   listTrafficEvents(sinceIso: string): Promise<TrafficEvent[]>;
+
+  /** 방문 기록 (화면 열람) */
+  addPageView(v: Omit<PageView, "createdAt">): Promise<void>;
+  listPageViews(sinceIso: string): Promise<PageView[]>;
 
   /** 할인 쿠폰. 조건을 하나 이상 줘야 한다. 오래된 순 */
   createCoupon(input: NewCoupon): Promise<Coupon>;

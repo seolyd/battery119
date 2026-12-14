@@ -801,3 +801,21 @@ html, body { overflow-x: clip; }
 .mem-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--sunk); }
 .mem-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .mem-side { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+
+/* ---------- 관리자 방문 기록 ---------- */
+.st-seg { grid-template-columns: repeat(4, 1fr); }
+.st-seg a { font-size: 15px; padding: 10px 4px; }
+.st-bars { display: flex; align-items: flex-end; gap: 2px; height: 150px; padding-top: 14px; }
+.st-bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.st-bar i { display: block; width: 100%; min-height: 1px; border-radius: 3px 3px 0 0; background: var(--accent); }
+.st-bar small { font-size: 10px; color: var(--muted); line-height: 1; }
+.st-bar span { font-size: 9.5px; color: var(--muted); line-height: 1.2; white-space: nowrap; }
+.st-bars.hours .st-bar:nth-child(3n + 2) span, .st-bars.hours .st-bar:nth-child(3n) span { visibility: hidden; }
+.st-bars:not(.hours) .st-bar:nth-child(odd):not(:last-child) span { visibility: hidden; }
+.st-log td { vertical-align: top; }
+.pv-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--fg); font-size: 16px; }
+.pv-card b { font-size: 22px; color: var(--accent); }
+.pv-card .pv-title { font-weight: 700; }
+.pv-card .pv-more { margin-left: auto; color: var(--muted); font-size: 14px; }
+.st-log th, .st-log td { text-align: left; }
+.st-log td:first-child, .st-log td:nth-child(3) { white-space: nowrap; }

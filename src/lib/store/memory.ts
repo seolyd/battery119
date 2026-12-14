@@ -4,6 +4,7 @@ import { newAccessToken } from "@/lib/token";
 import type { MarketPost } from "@/lib/market";
 import type { QuoteRequest } from "@/lib/quote";
 import type { TrafficEvent } from "@/lib/traffic";
+import type { PageView } from "@/lib/pageviews";
 import type { Coupon } from "@/lib/coupon";
 import seedModels from "@/data/models.json";
 import { seoulToday } from "@/lib/schedule";
@@ -31,6 +32,7 @@ interface Db {
   market: Map<string, MarketPost>;
   quotes: Map<string, QuoteRequest>;
   traffic: TrafficEvent[];
+  pageViews: PageView[];
   coupons: Coupon[];
   refCodes: Map<string, string>;
 }
@@ -72,6 +74,7 @@ export function createMemoryDb(): Db {
     ),
     quotes: new Map(),
     traffic: [],
+    pageViews: [],
     coupons: [],
     refCodes: new Map(),
   };
@@ -335,6 +338,12 @@ export function createMemoryStore(db: Db = createMemoryDb()): Store {
     },
     async listTrafficEvents(sinceIso) {
       return clone(db.traffic.filter((e) => e.createdAt >= sinceIso));
+    },
+    async addPageView(v) {
+      db.pageViews.push({ ...v, createdAt: now() });
+    },
+    async listPageViews(sinceIso) {
+      return clone(db.pageViews.filter((v) => v.createdAt >= sinceIso).reverse());
     },
 
     async createCoupon(input) {

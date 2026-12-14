@@ -56,6 +56,9 @@ export async function GET() {
       const r16b = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
         .from("orders").select("discount, coupon_id").limit(1);
       if (r16.error || r16b.error) problems.push(`할인 쿠폰 DB 변경(0016) 실행 필요: ${(r16.error ?? r16b.error)!.message}`);
+      const r17 = await createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+        .from("page_views").select("id").limit(1);
+      if (r17.error) problems.push(`방문 기록 DB 변경(0017) 실행 필요: ${r17.error.message}`);
     } catch (e) {
       problems.push(`DB 점검 실패: ${short(e)}`);
     }

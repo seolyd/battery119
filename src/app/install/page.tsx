@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { InstallGuide } from "@/components/InstallGuide";
 import { TrafficBeacon } from "@/components/TrafficBeacon";
+import { PageViewBeacon } from "@/components/PageViewBeacon";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "생활케어 앱 설치" };
@@ -27,6 +28,7 @@ export default async function InstallApp() {
         </a>
       </main>
       <TrafficBeacon />
+      <PageViewBeacon />
     </div>
   );
 }
