@@ -819,3 +819,4 @@ html, body { overflow-x: clip; }
 .pv-card .pv-more { margin-left: auto; color: var(--muted); font-size: 14px; }
 .st-log th, .st-log td { text-align: left; }
 .st-log td:first-child, .st-log td:nth-child(3) { white-space: nowrap; }
+.sticky-note { display: block; margin-top: 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--leaf); }

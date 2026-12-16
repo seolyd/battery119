@@ -1,4 +1,4 @@
-import { payAmount } from "@/lib/coupon";
+import { COUPON_AMOUNT, payAmount } from "@/lib/coupon";
 import Link from "next/link";
 import { BrandLockup } from "@/components/BrandMark";
 import { KakaoChannelBox } from "@/components/KakaoChannel";
@@ -303,8 +303,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
         <div className="sticky-cta">
           <Link href="/order" className="btn">
-            신청하기
+            {session ? "신청하기" : "가격 보고 신청하기"}
           </Link>
+          {!session && <span className="sticky-note">가입 없이 금액까지 볼 수 있어요 · 가입하면 {formatWon(COUPON_AMOUNT)} 할인</span>}
         </div>
       </main>
     </>

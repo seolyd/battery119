@@ -12,6 +12,8 @@ export interface Profile {
   bank: string;
   /** 자동으로 쓰일 쿠폰 금액 (없으면 0) */
   coupon?: number;
+  /** 로그인 전: 주소가 필요한 단계에서 가입을 받는다 */
+  guest?: boolean;
 }
 
 export interface PickupState {

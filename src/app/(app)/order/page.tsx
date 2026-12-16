@@ -3,7 +3,7 @@ import { bankAccount } from "@/lib/bank";
 import { KnifeWizard } from "@/components/KnifeWizard";
 import { OrderWizard } from "@/components/OrderWizard";
 import { AppBar, ServiceIcon } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { minPrice, toCatalog } from "@/lib/catalog";
 import { formatWon } from "@/lib/domain";
 import { KNIFE_DELIVERY_FEE, KNIFE_MIN_SUBTOTAL } from "@/lib/knife";
@@ -20,15 +20,14 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   // 메뉴 고르기: 청소기 배터리 / 칼갈이
   if (!kind && service !== "battery") return <ServicePicker />;
   const store = getStore();
-  const [session, models, closed] = await Promise.all([
-    requireUser(kind ? `/order?kind=${kind}` : "/order?service=battery"),
-    store.listModels({ activeOnly: true }),
-    store.listClosedDates(),
-  ]);
-  const c = session.customer;
-  const coupon = pickCoupon(await myCoupons(c.id));
+  // 로그인 없이도 고르고 금액까지 볼 수 있다. 주소가 필요한 단계에서만 가입을 받는다
+  const [session, models, closed] = await Promise.all([getSession(), store.listModels({ activeOnly: true }), store.listClosedDates()]);
+  const c = session?.customer;
+  const coupon = c ? pickCoupon(await myCoupons(c.id)) : null;
   // 저장된 공동현관 비밀번호는 화면으로 보내지 않고, 있는지만 알려 준다
-  const profile = { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc, bank: bankAccount(), coupon: coupon?.amount ?? 0 };
+  const profile = c
+    ? { dong: c.dong, ho: c.ho, phone: c.phone ?? "", hasDoorCode: !!c.doorCodeEnc, bank: bankAccount(), coupon: coupon?.amount ?? 0 }
+    : { dong: "", ho: "", phone: "", hasDoorCode: false, bank: "", coupon: 0, guest: true };
 
   if (kind === "knife") return <KnifeWizard pickupOptions={pickupChoices(new Date(), closed)} profile={profile} />;
 

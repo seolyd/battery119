@@ -81,27 +81,22 @@ export function LoginForms({ next, startWithSignup }: { next: string; startWithS
       ) : (
         <form action={signupAction} className="stack">
           <input type="hidden" name="next" value={next} />
-          <p className="lead">한 세대에 3명까지 가입할 수 있어요. 가족도 각자 휴대폰 번호로 가입해 주세요.</p>
           <Unit s={ss} />
-          <div className="grid2">
-            <label className="field">
-              비밀번호
-              <input name="pin" autoComplete="new-password" {...pinProps} />
-            </label>
-            <label className="field">
-              비밀번호 확인
-              <input name="pin2" autoComplete="new-password" {...pinProps} />
-            </label>
-          </div>
+          <PhoneField s={ss} hint="로그인할 때 이 번호를 써요. 진행 상황 알림도 이 번호로 보내 드려요." autoComplete="tel" />
+          <label className="field">
+            비밀번호 (숫자 4자리)
+            <input name="pin" autoComplete="new-password" {...pinProps} type="text" placeholder="예: 7392" />
+            <span className="small">로그인할 때 써요. 잊지 않게 적어 두세요. 1234처럼 쉬운 번호는 안 돼요.</span>
+          </label>
           <label className="field">
             이름 (선택)
             <input name="name" maxLength={20} placeholder="부르실 이름" />
           </label>
-          <PhoneField s={ss} hint="로그인할 때 이 번호를 써요. 진행 상황 알림도 이 번호로 보내 드려요." autoComplete="tel" />
           <label className="agree">
             <input type="checkbox" name="resident" required />
             <span>잠실 파크리오 입주민이에요</span>
           </label>
+          <p className="small muted">한 집에 가족 3명까지 각자 휴대폰 번호로 가입할 수 있어요.</p>
           <Err s={ss} />
           <button className="btn" disabled={signupPending}>
             {signupPending ? "가입하는 중…" : "가입하고 시작하기"}
