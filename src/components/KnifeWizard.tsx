@@ -8,6 +8,14 @@ import { formatWon } from "@/lib/domain";
 import { KNIFE_CONDITIONS, KNIFE_DELIVERY_FEE, KNIFE_ITEMS, KNIFE_MAX_QTY, KNIFE_MIN_SUBTOTAL, knifeQuote } from "@/lib/knife";
 import type { RuleField } from "@/lib/orderRules";
 import { formatDay, VISIT_WINDOW } from "@/lib/schedule";
+import { GuestGate } from "@/components/GuestGate";
+import { saveDraft, takeDraft } from "@/lib/orderDraft";
+
+interface KnifeDraft {
+  qty: Record<string, number>;
+  conditions: string[];
+  memo: string;
+}
 
 const STEPS = ["맡길 칼·가위", "칼 상태", "수거 정보", "신청 확인"];
 const FIELD_STEP: Record<RuleField, number> = { model: 0, conditions: 1, pickup: 2 };
@@ -42,6 +50,19 @@ export function KnifeWizard({ pickupOptions, profile }: { pickupOptions: string[
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // 가입하고 돌아왔으면 고르던 내용을 그대로 채우고 수거 정보 단계로 간다
+  useEffect(() => {
+    if (profile.guest) return;
+    const d = takeDraft<KnifeDraft>("knife");
+    if (!d) return;
+    setQty(d.qty);
+    setConditions(d.conditions);
+    setMemo(d.memo);
+    setStep(2);
+    window.history.pushState({ ...window.history.state, wizardStep: 2 }, "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const go = (n: number, keepError = false) => {
@@ -173,7 +194,17 @@ export function KnifeWizard({ pickupOptions, profile }: { pickupOptions: string[
           </>
         )}
 
-        {step === 2 && (
+        {step === 2 && profile.guest && (
+          <GuestGate
+            price={q.needsQuote ? null : q.total}
+            priceText={totalText}
+            firstPickup={q.needsQuote ? null : pickupOptions[0] ?? null}
+            next="/order?kind=knife"
+            onSave={() => saveDraft("knife", { qty, conditions, memo } satisfies KnifeDraft)}
+          />
+        )}
+
+        {step === 2 && !profile.guest && (
           <PickupFields
             profile={profile}
             state={pickup}
@@ -258,7 +289,7 @@ export function KnifeWizard({ pickupOptions, profile }: { pickupOptions: string[
                 <span>계좌이체</span>
               </div>
             </div>
-            {!q.needsQuote && <BankNotice bank={profile.bank} amount={formatWon(q.total)} />}
+            {!q.needsQuote && <BankNotice bank={profile.bank} amount={formatWon(Math.max(0, q.total - (profile.coupon ?? 0)))} />}
             <div className="info">
               {q.needsQuote
                 ? "특수 도구는 확인한 뒤 견적과 입금 계좌를 알려 드려요."
@@ -288,7 +319,7 @@ export function KnifeWizard({ pickupOptions, profile }: { pickupOptions: string[
           <button type="button" className="btn ghost" onClick={back}>
             이전
           </button>
-          {step < 3 ? (
+          {step === 2 && profile.guest ? null : step < 3 ? (
             <button type="button" className="btn" disabled={!canNext} onClick={() => go(step + 1)}>
               다음
             </button>

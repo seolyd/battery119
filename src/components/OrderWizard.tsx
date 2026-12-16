@@ -9,6 +9,22 @@ import { CATEGORY_LABEL, formatWon, SYMPTOMS, USAGE_AGES, type Category } from "
 import type { RuleField } from "@/lib/orderRules";
 import { BankNotice, PickupFields, pickupReady, type Profile } from "@/components/PickupFields";
 import { formatDay, VISIT_WINDOW } from "@/lib/schedule";
+import { GuestGate } from "@/components/GuestGate";
+import { saveDraft, takeDraft } from "@/lib/orderDraft";
+
+interface BatteryDraft {
+  kind: Category;
+  brand: string | null;
+  custom: null | "brand" | "model";
+  customBrand: string;
+  customModel: string;
+  modelId: string | null;
+  variant: string | null;
+  option: string | null;
+  symptoms: string[];
+  age: string | null;
+  memo: string;
+}
 
 const STEPS = ["청소기 종류", "제조사", "모델", "조건", "수거 정보", "견적 확인"];
 const SWOLLEN = "배터리가 부풀었어요";
@@ -73,6 +89,46 @@ export function OrderWizard({
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [firstStep]);
+
+  // 가입하고 돌아왔으면 고르던 내용을 그대로 채우고 수거 정보 단계로 간다
+  useEffect(() => {
+    if (profile.guest) return;
+    const d = takeDraft<BatteryDraft>("battery");
+    if (!d || (initialKind && d.kind !== initialKind)) return;
+    const m = d.modelId ? catalog.find((x) => x.id === d.modelId) ?? null : null;
+    if (d.modelId && !m) return;
+    setKind(d.kind);
+    setBrand(d.brand);
+    setCustom(d.custom);
+    setCustomBrand(d.customBrand);
+    setCustomModel(d.customModel);
+    setModel(m);
+    setVariant(d.variant);
+    setOption(d.option);
+    setSymptoms(d.symptoms);
+    setAge(d.age);
+    setMemo(d.memo);
+    setStep(4);
+    window.history.pushState({ ...window.history.state, wizardStep: 4 }, "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const saveForSignup = () => {
+    if (!kind) return;
+    saveDraft("battery", {
+      kind,
+      brand,
+      custom,
+      customBrand,
+      customModel,
+      modelId: custom ? null : model?.id ?? null,
+      variant,
+      option,
+      symptoms,
+      age,
+      memo,
+    } satisfies BatteryDraft);
+  };
 
   const go = (n: number, keepError = false) => {
     if (!keepError) setError(null);
@@ -354,7 +410,17 @@ export function OrderWizard({
           </>
         )}
 
-        {step === 4 && (
+        {step === 4 && profile.guest && (
+          <GuestGate
+            price={custom ? null : price}
+            priceText={price != null && !custom ? formatWon(price) : "견적 후 안내"}
+            firstPickup={custom ? null : pickupOptions[0] ?? null}
+            next={`/order?kind=${kind}`}
+            onSave={saveForSignup}
+          />
+        )}
+
+        {step === 4 && !profile.guest && (
           <PickupFields
             profile={profile}
             state={{ phone, doorCode, changeDoor, agree, pickupDate }}
@@ -443,7 +509,7 @@ export function OrderWizard({
                 <span>계좌이체</span>
               </div>
             </div>
-            {!custom && price != null && <BankNotice bank={profile.bank} amount={formatWon(price)} />}
+            {!custom && price != null && <BankNotice bank={profile.bank} amount={formatWon(Math.max(0, price - (profile.coupon ?? 0)))} />}
             <div className="info">
               {custom
                 ? "신청하면 모델을 확인한 뒤 견적과 입금 계좌를 알려 드려요."
@@ -476,7 +542,7 @@ export function OrderWizard({
             <button type="button" className="btn ghost" onClick={back}>
               이전
             </button>
-            {step < 5 ? (
+            {step === 4 && profile.guest ? null : step < 5 ? (
               <button type="button" className="btn" disabled={!canNext} onClick={() => go(step + 1)}>
                 다음
               </button>

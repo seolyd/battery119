@@ -1,3 +1,6 @@
+/** 이 브라우저에서 로그인·가입한 적 있음 */
+export const MEMBER_COOKIE = "ourdanji_member";
+
 // 동·호수 + 4자리 비밀번호 로그인 규칙. 저장소와 분리해서 테스트한다.
 
 export const MAX_FAILS = 5;

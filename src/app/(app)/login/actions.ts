@@ -2,7 +2,9 @@
 
 import { issueSignupCoupons } from "@/lib/couponServer";
 import { countFromCookie } from "@/lib/trafficServer";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { MEMBER_COOKIE } from "@/lib/loginRules";
 import { clearSession, clientIp, safeNext, setSession } from "@/lib/auth";
 import {
   afterFailure,
@@ -28,6 +30,11 @@ export interface AuthState {
 }
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+/** 한 번 로그인·가입한 브라우저 표시: 다음엔 로그인 화면을 먼저, 처음이면 가입 화면을 먼저 보여 준다 */
+async function markMember() {
+  (await cookies()).set(MEMBER_COOKIE, "1", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 365 * 86400 });
+}
 const MISMATCH = "동·호수, 휴대폰 번호 또는 비밀번호가 맞지 않아요.";
 
 // 로그인: 동·호수 + 휴대폰 번호 + 비밀번호가 모두 맞아야 한다. (한 세대에 최대 3명, 번호로 구분)
@@ -79,6 +86,7 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
     console.error("login failed", e);
     return { ...keep, error: "로그인하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
+  await markMember();
   await setSession(customerSession(uid));
   redirect(safeNext(form.get("next")));
 }
@@ -93,7 +101,8 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
   let uid: string;
   try {
     const { dong, ho } = normalizeUnit(dongIn, hoIn);
-    checkNewPin(str(form, "pin"), str(form, "pin2"));
+    // 가입 화면엔 확인 칸이 없다 (번호를 보이게 적어서 확인한다)
+    checkNewPin(str(form, "pin"), form.has("pin2") ? str(form, "pin2") : str(form, "pin"));
     if (!isValidPhone(phone)) return { ...keep, error: "휴대폰 번호를 010-1234-5678처럼 적어 주세요. 로그인과 진행 상황 알림에 써요." };
     if (form.get("resident") !== "on") return { ...keep, error: "파크리오 입주민인지 확인해 주세요." };
     const store = getStore();
@@ -117,6 +126,7 @@ export async function signup(_: AuthState, form: FormData): Promise<AuthState> {
     console.error("signup failed", e);
     return { ...keep, error: "가입하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
+  await markMember();
   await setSession(customerSession(uid));
   redirect(safeNext(form.get("next")));
 }
